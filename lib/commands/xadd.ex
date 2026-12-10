@@ -10,7 +10,7 @@ defmodule Commands.XADD do
     #
 
     prev_id =
-      RedisCache.get_most_recent()
+      RedisCache.get_most_recent(cache_pid)
       |> Map.keys()
       |> Enum.take(0)
 
