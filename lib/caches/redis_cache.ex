@@ -27,7 +27,7 @@ defmodule RedisCache do
 
   @impl true
   def handle_call(:get_most_recent, _from, state) do
-    IO.inspect(state)
+    IO.inspect(state, label: "TEST")
     {:reply, :ok, state}
   end
 
