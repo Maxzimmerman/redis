@@ -44,13 +44,13 @@ defmodule Commands.XADD do
     String.to_integer(current_id) > String.to_integer(prev_id)
   end
 
-  defp construct_id(id) do
-    [_first, _second] = String.split(id, "-")
-    "#{System.system_time(:millisecond)}-#{id}"
-  end
+  # defp construct_id(id) do
+  #  [_first, _second] = String.split(id, "-")
+  #  "#{System.system_time(:millisecond)}-#{id}"
+  # end
 
   defp convert_to_id(full_id) do
-    [first, second] = String.split(full_id, "-")
+    [first, _second] = String.split(full_id, "-")
     first
   end
 end
