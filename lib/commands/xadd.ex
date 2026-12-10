@@ -45,7 +45,7 @@ defmodule Commands.XADD do
   end
 
   defp construct_id(id) do
-    [first, _second] = String.split(id, "-")
+    [_first, _second] = String.split(id, "-")
     "#{System.system_time(:millisecond)}-#{id}"
   end
 
