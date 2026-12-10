@@ -52,7 +52,7 @@ defmodule Commands.XADD do
   # end
 
   defp convert_to_id(full_id) do
-    [first, _second] = String.split(full_id, "-")
-    first
+    [first, second] = String.split(full_id, "-")
+    second
   end
 end
