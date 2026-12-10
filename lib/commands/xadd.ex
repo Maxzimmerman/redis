@@ -39,6 +39,8 @@ defmodule Commands.XADD do
   defp id_higher_than_prev?(full_current_id, prev_full_id) do
     current_id = convert_to_id(full_current_id)
     prev_id = convert_to_id(prev_full_id)
+    IO.inspect(current_id, label: "current")
+    IO.inspect(prev_id, label: "prev")
     String.to_float(current_id) > String.to_float(prev_id)
   end
 
