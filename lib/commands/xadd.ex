@@ -16,7 +16,7 @@ defmodule Commands.XADD do
     if !id_higher_than_prev?(id, prev_id) do
       :gen_tcp.send(
         client,
-        "(error) ERR The ID specified in XADD is equal or smaller than the target stream top item"
+        "error ERR The ID specified in XADD is equal or smaller than the target stream top item"
       )
     end
 
