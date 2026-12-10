@@ -5,18 +5,16 @@ defmodule Commands.XADD do
   alias RedisCache
 
   @default_prev_id "0-0"
+  @error "error ERR The ID specified in XADD is equal or smaller than the target stream top item"
 
   @impl true
   def execute(client, [key, id | fields], cache_pid) do
-    # TODO add function on cash to return most recent entry
-    #
-    #
     prev_id = get_prev(cache_pid)
 
     if !id_higher_than_prev?(id, prev_id) do
       :gen_tcp.send(
         client,
-        "error ERR The ID specified in XADD is equal or smaller than the target stream top item"
+        "#{byte_size(@error)}\r\n#{@error}\r\n"
       )
     end
 
@@ -44,8 +42,7 @@ defmodule Commands.XADD do
   defp id_higher_than_prev?(full_current_id, prev_full_id) do
     current_id = convert_to_id(full_current_id)
     prev_id = convert_to_id(prev_full_id)
-    IO.inspect(current_id, label: "current")
-    IO.inspect(prev_id, label: "prev")
+
     String.to_integer(current_id) > String.to_integer(prev_id)
   end
 
