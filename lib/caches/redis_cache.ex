@@ -26,6 +26,12 @@ defmodule RedisCache do
   end
 
   @impl true
+  def handle_call(:get_most_recent, _from, state) do
+    IO.inspect(state)
+    {:reply, :ok, state}
+  end
+
+  @impl true
   def handle_call({:add, key_value_pair}, _from, state) do
     [{key, value}] = Map.to_list(key_value_pair)
     new_state = Map.put(state, key, value)
@@ -109,6 +115,10 @@ defmodule RedisCache do
       nil -> nil
       value -> value
     end
+  end
+
+  def get_most_recent(pid) do
+    GenServer.call(pid, :get_most_recent)
   end
 
   def pop_right(key, number_to_remove, pid) do
