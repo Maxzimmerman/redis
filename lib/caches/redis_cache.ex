@@ -124,7 +124,10 @@ defmodule RedisCache do
   end
 
   def get_most_recent(pid) do
-    GenServer.call(pid, :get_most_recent)
+    case GenServer.call(pid, :get_most_recent) do
+      nil -> :empty
+      value -> value
+    end
   end
 
   def pop_right(key, number_to_remove, pid) do
