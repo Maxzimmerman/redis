@@ -8,11 +8,8 @@ defmodule Commands.XADD do
   def execute(client, [key, id | fields], cache_pid) do
     # TODO add function on cash to return most recent entry
     #
-
-    prev_id =
-      RedisCache.get_most_recent(cache_pid)
-      |> Map.keys()
-      |> Enum.take(0)
+    #
+    prev_id = get_prev(cache_pid)
 
     id_higher_than_prev?(id, prev_id)
 
@@ -28,6 +25,13 @@ defmodule Commands.XADD do
     RedisCache.set(cache_pid, %{key => stream})
 
     :gen_tcp.send(client, "$#{byte_size(id)}\r\n#{id}\r\n")
+  end
+
+  defp get_prev(cache_pid) do
+    case RedisCache.get_most_recent(cache_pid) do
+      :empty -> IO.puts("empty")
+      value -> value |> Map.keys() |> Enum.take(0)
+    end
   end
 
   defp id_higher_than_prev?(full_current_id, prev_full_id) do
