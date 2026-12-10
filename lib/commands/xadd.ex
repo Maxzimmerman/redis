@@ -41,7 +41,7 @@ defmodule Commands.XADD do
     prev_id = convert_to_id(prev_full_id)
     IO.inspect(current_id, label: "current")
     IO.inspect(prev_id, label: "prev")
-    String.to_integer(current_id) > String.integer(prev_id)
+    String.to_integer(current_id) > String.to_integer(prev_id)
   end
 
   defp construct_id(id) do
