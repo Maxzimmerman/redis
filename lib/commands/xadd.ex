@@ -13,7 +13,12 @@ defmodule Commands.XADD do
     #
     prev_id = get_prev(cache_pid)
 
-    id_higher_than_prev?(id, prev_id)
+    if !id_higher_than_prev?(id, prev_id) do
+      :gen_tcp.send(
+        client,
+        "(error) ERR The ID specified in XADD is equal or smaller than the target stream top item"
+      )
+    end
 
     updated_fields =
       fields
