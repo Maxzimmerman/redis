@@ -4,6 +4,8 @@ defmodule Commands.XADD do
   alias Caches.Types.Stream
   alias RedisCache
 
+  @default_prev_id "0-0"
+
   @impl true
   def execute(client, [key, id | fields], cache_pid) do
     # TODO add function on cash to return most recent entry
@@ -29,7 +31,7 @@ defmodule Commands.XADD do
 
   defp get_prev(cache_pid) do
     case RedisCache.get_most_recent(cache_pid) do
-      :empty -> IO.puts("empty")
+      :empty -> @default_prev_id
       value -> value |> Map.keys() |> Enum.take(0)
     end
   end
