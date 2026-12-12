@@ -49,7 +49,7 @@ defmodule Commands.XADD do
     cond do
       current_time_part > prev_time_part -> true
       current_time_part == prev_time_part and current_sequence_part > prev_sequence_part -> true
-      true -> true
+      true -> false
     end
   end
 
