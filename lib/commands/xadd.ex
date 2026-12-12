@@ -18,6 +18,8 @@ defmodule Commands.XADD do
       )
     end
 
+    IO.inspect(id_higher_than_prev?(id, prev_id), label: "result")
+
     updated_fields =
       fields
       |> Enum.chunk_every(2)
@@ -48,11 +50,9 @@ defmodule Commands.XADD do
 
     cond do
       current_time_part > prev_time_part ->
-        IO.puts("h")
         true
 
       current_time_part == prev_time_part and current_sequence_part > prev_sequence_part ->
-        IO.puts("]")
         true
 
       true ->
