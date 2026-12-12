@@ -16,22 +16,20 @@ defmodule Commands.XADD do
         client,
         "-#{@error}\r\n"
       )
+    else
+      updated_fields =
+        fields
+        |> Enum.chunk_every(2)
+        |> Map.new(fn [k, v] -> {k, v} end)
+
+      stream = %Stream{id: id, fields: updated_fields}
+
+      IO.inspect(stream)
+
+      RedisCache.set(cache_pid, %{key => stream})
+
+      :gen_tcp.send(client, "$#{byte_size(id)}\r\n#{id}\r\n")
     end
-
-    IO.inspect(id_higher_than_prev?(id, prev_id), label: "result")
-
-    updated_fields =
-      fields
-      |> Enum.chunk_every(2)
-      |> Map.new(fn [k, v] -> {k, v} end)
-
-    stream = %Stream{id: id, fields: updated_fields}
-
-    IO.inspect(stream)
-
-    RedisCache.set(cache_pid, %{key => stream})
-
-    :gen_tcp.send(client, "$#{byte_size(id)}\r\n#{id}\r\n")
   end
 
   defp get_prev(cache_pid) do
