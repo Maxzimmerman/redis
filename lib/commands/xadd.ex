@@ -5,7 +5,7 @@ defmodule Commands.XADD do
   alias RedisCache
 
   @default_prev_id "0-0"
-  @error "error ERR The ID specified in XADD is equal or smaller than the target stream top item"
+  @error "ERR The ID specified in XADD is equal or smaller than the target stream top item"
 
   @impl true
   def execute(client, [key, id | fields], cache_pid) do
