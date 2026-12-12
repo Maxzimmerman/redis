@@ -14,7 +14,7 @@ defmodule Commands.XADD do
     if !id_higher_than_prev?(id, prev_id) do
       :gen_tcp.send(
         client,
-        "-#{byte_size(@error)}\r\n#{@error}\r\n"
+        "-#{@error}\r\n"
       )
     end
 
