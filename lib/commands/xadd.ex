@@ -4,11 +4,13 @@ defmodule Commands.XADD do
   alias Caches.Types.Stream
   alias RedisCache
 
-  @default_prev_id "0-0"
+  @default_id "0-0"
   @error "ERR The ID specified in XADD is equal or smaller than the target stream top item"
+  @is_default_error "ERR The ID specified in XADD must be greater than 0-0"
 
   @impl true
   def execute(client, [key, id | fields], cache_pid) do
+    throw_if_id_default(client, id)
     prev_id = get_prev(cache_pid)
 
     if id_higher_than_prev?(id, prev_id) == false do
@@ -35,7 +37,7 @@ defmodule Commands.XADD do
   defp get_prev(cache_pid) do
     case RedisCache.get_most_recent(cache_pid) do
       :empty ->
-        @default_prev_id
+        @default_id
 
       stream ->
         Stream.get_stream_id(stream)
@@ -58,13 +60,17 @@ defmodule Commands.XADD do
     end
   end
 
-  # defp construct_id(id) do
-  #  [_first, _second] = String.split(id, "-")
-  #  "#{System.system_time(:millisecond)}-#{id}"
-  # end
-
   defp convert_to_id(full_id) do
     [time_part, sequence_part] = String.split(full_id, "-")
     {String.to_integer(time_part), String.to_integer(sequence_part)}
+  end
+
+  defp throw_if_id_default(client, full_id) do
+    if(full_id == @default_id) do
+      :gen_tcp.send(
+        client,
+        "-#{@is_default_error}\r\n"
+      )
+    end
   end
 end
