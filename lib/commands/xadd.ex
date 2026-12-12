@@ -52,6 +52,7 @@ defmodule Commands.XADD do
         true
 
       current_time_part == prev_time_part and current_sequence_part > prev_sequence_part ->
+        IO.puts("]")
         true
 
       true ->
