@@ -38,7 +38,6 @@ defmodule Commands.XADD do
         @default_prev_id
 
       stream ->
-        IO.puts("here")
         Stream.get_stream_id(stream)
     end
   end
