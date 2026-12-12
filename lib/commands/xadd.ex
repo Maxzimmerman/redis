@@ -34,8 +34,12 @@ defmodule Commands.XADD do
 
   defp get_prev(cache_pid) do
     case RedisCache.get_most_recent(cache_pid) do
-      :empty -> @default_prev_id
-      stream -> Stream.get_stream_id(stream)
+      :empty ->
+        @default_prev_id
+
+      stream ->
+        IO.puts("here")
+        Stream.get_stream_id(stream)
     end
   end
 
