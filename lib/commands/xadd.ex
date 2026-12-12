@@ -59,7 +59,7 @@ defmodule Commands.XADD do
   # end
 
   defp convert_to_id(full_id) do
-    [first, second] = String.split(full_id, "-")
+    [time_part, sequence_part] = String.split(full_id, "-")
     {String.to_integer(time_part), String.to_integer(sequence_part)}
   end
 end
