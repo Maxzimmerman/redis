@@ -43,14 +43,14 @@ defmodule Commands.XADD do
   end
 
   defp id_higher_than_prev?(full_current_id, prev_full_id) do
-    current_id = convert_to_id(full_current_id)
-    prev_id = convert_to_id(prev_full_id)
+    {current_time_part, current_sequence_part} = convert_to_id(full_current_id)
+    {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
 
-    IO.puts(current_id)
-    IO.puts(prev_id)
-    IO.inspect(String.to_integer(current_id) > String.to_integer(prev_id))
-
-    String.to_integer(current_id) > String.to_integer(prev_id)
+    cond do
+      current_time_part > prev_time_part -> true
+      current_time_part == prev_time_part and current_sequence_part > prev_sequence_part -> true
+      true -> true
+    end
   end
 
   # defp construct_id(id) do
@@ -60,6 +60,6 @@ defmodule Commands.XADD do
 
   defp convert_to_id(full_id) do
     [first, second] = String.split(full_id, "-")
-    second
+    {String.to_integer(time_part), String.to_integer(sequence_part)}
   end
 end
