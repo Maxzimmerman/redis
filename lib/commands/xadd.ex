@@ -47,9 +47,15 @@ defmodule Commands.XADD do
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
 
     cond do
-      current_time_part > prev_time_part -> true
-      current_time_part == prev_time_part and current_sequence_part > prev_sequence_part -> true
-      true -> false
+      current_time_part > prev_time_part ->
+        IO.puts("h")
+        true
+
+      current_time_part == prev_time_part and current_sequence_part > prev_sequence_part ->
+        true
+
+      true ->
+        false
     end
   end
 
