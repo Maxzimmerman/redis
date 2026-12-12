@@ -11,7 +11,7 @@ defmodule Commands.XADD do
   def execute(client, [key, id | fields], cache_pid) do
     prev_id = get_prev(cache_pid)
 
-    if !id_higher_than_prev?(id, prev_id) do
+    if id_higher_than_prev?(id, prev_id) == false do
       :gen_tcp.send(
         client,
         "-#{@error}\r\n"
