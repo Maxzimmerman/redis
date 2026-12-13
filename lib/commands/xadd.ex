@@ -41,7 +41,7 @@ defmodule Commands.XADD do
 
   defp validate_id(current_id, prev_id, client) do
     if String.ends_with?(current_id, "*") do
-      handle_auto_computed_id(current_id)
+      handle_auto_computed_id(current_id, prev_id, client)
     else
       id_higher_than_prev_or_throw(current_id, prev_id, client)
     end
@@ -68,8 +68,9 @@ defmodule Commands.XADD do
     end
   end
 
-  defp handle_auto_computed_id(id) do
-    IO.puts("h")
+  defp handle_auto_computed_id(id, prev_id, client) do
+    {current_time_part, "*"} = convert_to_id(id)
+    {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
   end
 
   defp convert_to_id(full_id) do
