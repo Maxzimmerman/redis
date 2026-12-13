@@ -10,17 +10,12 @@ defmodule Commands.XADD do
 
   @impl true
   def execute(client, [key, id | fields], cache_pid) do
-    throw_if_id_default(client, id)
-    prev_id = get_prev(cache_pid)
-
-    if id_higher_than_prev?(id, prev_id) == false do
-      :gen_tcp.send(
-        client,
-        "-#{@error}\r\n"
-      )
-    else
-      transform_and_add_to_cache(fields, id, key, cache_pid)
-      :gen_tcp.send(client, "$#{byte_size(id)}\r\n#{id}\r\n")
+    with _ <- throw_if_id_default(client, id),
+      prev_id <- get_prev(cache_pid), 
+      false <- id_higher_than_prev?(id, prev_id) do
+        transform_and_add_to_cache(fields, id, key, cache_pid)
+        :gen_tcp.send(client, "$#{byte_size(id)}\r\n#{id}\r\n")
+      end
     end
   end
 
