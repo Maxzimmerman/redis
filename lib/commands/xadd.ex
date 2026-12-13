@@ -12,7 +12,7 @@ defmodule Commands.XADD do
   def execute(client, [key, id | fields], cache_pid) do
     with _ <- throw_if_id_default(client, id),
          prev_id = get_prev(cache_pid),
-         false <- id_higher_than_prev_or_throw(id, prev_id, client) do
+         :ok <- validate_id(id, prev_id, client) do
       transform_and_add_to_cache(fields, id, key, cache_pid)
       :gen_tcp.send(client, "$#{byte_size(id)}\r\n#{id}\r\n")
     end
@@ -25,8 +25,6 @@ defmodule Commands.XADD do
       |> Map.new(fn [k, v] -> {k, v} end)
 
     stream = %Stream{id: id, fields: updated_fields}
-
-    IO.inspect(stream)
 
     RedisCache.set(cache_pid, %{key => stream})
   end
@@ -41,26 +39,32 @@ defmodule Commands.XADD do
     end
   end
 
-  defp id_higher_than_prev_or_throw(full_current_id, prev_full_id, client) do
-    if String.ends_with?(full_current_id, "*") do
-      handle_auto_computed_id(full_current_id)
+  defp validate_id(current_id, prev_id, client) do
+    if String.ends_with?(current_id, "*") do
+      handle_auto_computed_id(current_id)
     else
-      {current_time_part, current_sequence_part} = convert_to_id(full_current_id)
-      {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
+      id_higher_than_prev_or_throw(current_id, prev_id, client)
+    end
 
-      cond do
-        current_time_part > prev_time_part ->
-          true
+    :ok
+  end
 
-        current_time_part == prev_time_part and current_sequence_part > prev_sequence_part ->
-          true
+  defp id_higher_than_prev_or_throw(full_current_id, prev_full_id, client) do
+    {current_time_part, current_sequence_part} = convert_to_id(full_current_id)
+    {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
 
-        true ->
-          :gen_tcp.send(
-            client,
-            "-#{@error}\r\n"
-          )
-      end
+    cond do
+      current_time_part > prev_time_part ->
+        true
+
+      current_time_part == prev_time_part and current_sequence_part > prev_sequence_part ->
+        true
+
+      true ->
+        :gen_tcp.send(
+          client,
+          "-#{@error}\r\n"
+        )
     end
   end
 
