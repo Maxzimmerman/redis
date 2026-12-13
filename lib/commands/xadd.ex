@@ -15,7 +15,7 @@ defmodule Commands.XADD do
          {:ok, validated_id} <- validate_id(id, prev_id, client) do
       IO.inspect(validated_id, label: "validated id")
       transform_and_add_to_cache(fields, validated_id, key, cache_pid)
-      :gen_tcp.send(client, "$#{byte_size(id)}\r\n#{id}\r\n")
+      :gen_tcp.send(client, "$#{byte_size(validated_id)}\r\n#{validated_id}\r\n")
     end
   end
 
