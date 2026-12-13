@@ -77,7 +77,7 @@ defmodule Commands.XADD do
 
     cond do
       prev_time_part == 0 ->
-        current_time_part <> "-0"
+        Integer.to_string(current_time_part) <> "-0"
 
       true ->
         :gen_tcp.send(
