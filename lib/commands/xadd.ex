@@ -12,8 +12,8 @@ defmodule Commands.XADD do
   def execute(client, [key, id | fields], cache_pid) do
     with _ <- throw_if_id_default(client, id),
          prev_id = get_prev(cache_pid),
-         :ok <- validate_id(id, prev_id, client) do
-      transform_and_add_to_cache(fields, id, key, cache_pid)
+         {:ok, validated_id} <- validate_id(id, prev_id, client) do
+      transform_and_add_to_cache(fields, validated_id, key, cache_pid)
       :gen_tcp.send(client, "$#{byte_size(id)}\r\n#{id}\r\n")
     end
   end
@@ -30,8 +30,6 @@ defmodule Commands.XADD do
   end
 
   defp get_prev(cache_pid) do
-    IO.inspect(RedisCache.get_most_recent(cache_pid))
-
     case RedisCache.get_most_recent(cache_pid) do
       :empty ->
         @default_id
@@ -42,13 +40,14 @@ defmodule Commands.XADD do
   end
 
   defp validate_id(current_id, prev_id, client) do
-    if String.ends_with?(current_id, "*") do
-      handle_auto_computed_id(current_id, prev_id, client)
-    else
-      id_higher_than_prev_or_throw(current_id, prev_id, client)
-    end
+    id =
+      if String.ends_with?(current_id, "*") do
+        handle_auto_computed_id(current_id, prev_id, client)
+      else
+        id_higher_than_prev_or_throw(current_id, prev_id, client)
+      end
 
-    :ok
+    {:ok, id}
   end
 
   defp id_higher_than_prev_or_throw(full_current_id, prev_full_id, client) do
@@ -57,10 +56,10 @@ defmodule Commands.XADD do
 
     cond do
       current_time_part > prev_time_part ->
-        true
+        full_current_id
 
       current_time_part == prev_time_part and current_sequence_part > prev_sequence_part ->
-        true
+        full_current_id
 
       true ->
         :gen_tcp.send(
@@ -75,6 +74,17 @@ defmodule Commands.XADD do
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
 
     IO.inspect(prev_time_part)
+
+    cond do
+      prev_time_part == 0 ->
+        current_time_part <> "-0"
+
+      true ->
+        :gen_tcp.send(
+          client,
+          "-#{@error}\r\n"
+        )
+    end
   end
 
   defp convert_to_id(full_id) do
