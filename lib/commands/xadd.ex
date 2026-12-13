@@ -70,7 +70,7 @@ defmodule Commands.XADD do
 
   defp handle_auto_computed_id(id, prev_id, client) do
     {current_time_part, "*"} = convert_to_id(id)
-    {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
+    {prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
   end
 
   defp convert_to_id(full_id) do
