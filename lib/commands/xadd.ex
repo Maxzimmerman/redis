@@ -75,7 +75,7 @@ defmodule Commands.XADD do
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
 
     cond do
-      is_nil(prev_id) ->
+      RedisCache.key_in_cache?(current_time_part) ->
         Integer.to_string(current_time_part) <> "-0"
 
       prev_time_part == 0 ->
