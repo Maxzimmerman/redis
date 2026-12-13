@@ -35,7 +35,7 @@ defmodule Commands.XADD do
   end
 
   @impl true
-  def execute(client, [key, time_part <> "*" | fields, cache_pid]) do
+  def execute(client, [key, time_part <> "*" | fields], cache_pid) do
     IO.puts("right")
   end
 
