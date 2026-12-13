@@ -34,11 +34,6 @@ defmodule Commands.XADD do
     end
   end
 
-  @impl true
-  def execute(client, [key, time_part <> "*" | fields], cache_pid) do
-    IO.puts("right")
-  end
-
   defp get_prev(cache_pid) do
     case RedisCache.get_most_recent(cache_pid) do
       :empty ->
@@ -63,6 +58,10 @@ defmodule Commands.XADD do
       true ->
         false
     end
+  end
+
+  defp convert_to_id(time_part <> "*") do
+    IO.puts("h")
   end
 
   defp convert_to_id(full_id) do
