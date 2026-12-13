@@ -19,19 +19,22 @@ defmodule Commands.XADD do
         "-#{@error}\r\n"
       )
     else
-      updated_fields =
-        fields
-        |> Enum.chunk_every(2)
-        |> Map.new(fn [k, v] -> {k, v} end)
-
-      stream = %Stream{id: id, fields: updated_fields}
-
-      IO.inspect(stream)
-
-      RedisCache.set(cache_pid, %{key => stream})
-
+      transform_and_add_to_cache(fields, id, key, cache_pid)
       :gen_tcp.send(client, "$#{byte_size(id)}\r\n#{id}\r\n")
     end
+  end
+
+  defp transform_and_add_to_cache(fields, id, key, cache_pid) do
+    updated_fields =
+      fields
+      |> Enum.chunk_every(2)
+      |> Map.new(fn [k, v] -> {k, v} end)
+
+    stream = %Stream{id: id, fields: updated_fields}
+
+    IO.inspect(stream)
+
+    RedisCache.set(cache_pid, %{key => stream})
   end
 
   defp get_prev(cache_pid) do
