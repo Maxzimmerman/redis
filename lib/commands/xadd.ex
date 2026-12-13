@@ -75,7 +75,7 @@ defmodule Commands.XADD do
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
 
     cond do
-      prev_id == nil ->
+      is_nil(prev_id) ->
         Integer.to_string(current_time_part) <> "-0"
 
       prev_time_part == 0 ->
