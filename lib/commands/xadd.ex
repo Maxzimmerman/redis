@@ -30,6 +30,8 @@ defmodule Commands.XADD do
   end
 
   defp get_prev(cache_pid) do
+    IO.inspect(RedisCache.get_most_recent(cache_pid))
+
     case RedisCache.get_most_recent(cache_pid) do
       :empty ->
         @default_id
