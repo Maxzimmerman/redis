@@ -13,6 +13,7 @@ defmodule Commands.XADD do
     with _ <- throw_if_id_default(client, id),
          prev_id = get_prev(cache_pid),
          {:ok, validated_id} <- validate_id(id, prev_id, client) do
+      IO.inspect(validated_id, label: "validated id")
       transform_and_add_to_cache(fields, validated_id, key, cache_pid)
       :gen_tcp.send(client, "$#{byte_size(id)}\r\n#{id}\r\n")
     end
@@ -72,8 +73,6 @@ defmodule Commands.XADD do
   defp handle_auto_computed_id(id, prev_id, client) do
     {current_time_part, "*"} = convert_to_id(id)
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
-
-    IO.inspect(prev_time_part)
 
     cond do
       prev_time_part == 0 ->
