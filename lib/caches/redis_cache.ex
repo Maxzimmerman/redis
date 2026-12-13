@@ -27,14 +27,20 @@ defmodule RedisCache do
 
   @impl true
   def handle_call(:get_most_recent, _from, state) do
-    IO.inspect(state, label: "TEST")
-
     most_recent =
       state
       |> Map.to_list()
       |> List.last()
 
     {:reply, most_recent, state}
+  end
+
+  @impl true
+  def handle_call({:in_cache, key}, _from, state) do
+    case state[key] do
+      nil -> false
+      _key -> true
+    end
   end
 
   @impl true
@@ -97,6 +103,10 @@ defmodule RedisCache do
   @doc """
   public API
   """
+
+  def key_in_cache?(pid, key) do
+    GenServer.call(pid, {:in_cache, key})
+  end
 
   def set(pid, key_value_pair) do
     GenServer.call(pid, {:add, key_value_pair})
