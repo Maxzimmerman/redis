@@ -75,8 +75,14 @@ defmodule Commands.XADD do
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
 
     cond do
-      prev_time_part == 0 ->
+      prev_id == nil ->
         Integer.to_string(current_time_part) <> "-0"
+
+      prev_time_part == 0 ->
+        Integer.to_string(current_time_part) <> "-1"
+
+      prev_time_part == current_time_part ->
+        Integer.to_string(current_time_part) <> "-#{Integer.to_string(prev_sequence_part + 1)}"
 
       true ->
         :gen_tcp.send(
