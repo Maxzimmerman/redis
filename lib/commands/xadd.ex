@@ -75,7 +75,12 @@ defmodule Commands.XADD do
 
   defp convert_to_id(full_id) do
     [time_part, sequence_part] = String.split(full_id, "-")
-    {String.to_integer(time_part), String.to_integer(sequence_part)}
+
+    if sequence_part == "*" do
+      {String.to_integer(time_part), sequence_part}
+    else
+      {String.to_integer(time_part), String.to_integer(sequence_part)}
+    end
   end
 
   defp throw_if_id_default(client, full_id) do
