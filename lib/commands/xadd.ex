@@ -45,22 +45,26 @@ defmodule Commands.XADD do
   end
 
   defp id_higher_than_prev?(full_current_id, prev_full_id) do
-    {current_time_part, current_sequence_part} = convert_to_id(full_current_id)
-    {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
+    if String.ends_with?(full_current_id, "*") do
+      handle_auto_computed_id(full_current_id)
+    else
+      {current_time_part, current_sequence_part} = convert_to_id(full_current_id)
+      {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
 
-    cond do
-      current_time_part > prev_time_part ->
-        true
+      cond do
+        current_time_part > prev_time_part ->
+          true
 
-      current_time_part == prev_time_part and current_sequence_part > prev_sequence_part ->
-        true
+        current_time_part == prev_time_part and current_sequence_part > prev_sequence_part ->
+          true
 
-      true ->
-        false
+        true ->
+          false
+      end
     end
   end
 
-  defp convert_to_id(time_part <> "*") do
+  defp handle_auto_computed_id(id) do
     IO.puts("h")
   end
 
