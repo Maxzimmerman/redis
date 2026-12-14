@@ -46,7 +46,7 @@ defmodule RedisCache do
     else
       IO.inspect(
         Map.values(state)
-        |> Enum.each(fn %Stream{} = stream -> Stream.get_stream_id(stream) end)
+        |> Enum.map(fn %Stream{} = stream -> Stream.get_stream_id(stream) end)
       )
     end
   end
