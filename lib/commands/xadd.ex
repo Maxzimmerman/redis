@@ -76,19 +76,19 @@ defmodule Commands.XADD do
 
     IO.puts(current_time_part)
     IO.inspect(RedisCache.key_in_cache?(cache_pid, current_time_part))
+    str_current_time_part = Integer.to_string(current_time_part)
 
     cond do
-      RedisCache.key_in_cache?(cache_pid, current_time_part) == false and
+      RedisCache.key_in_cache?(cache_pid, str_current_time_part) == false and
           current_time_part == 0 ->
-        Integer.to_string(current_time_part) <> "-1"
+        str_current_time_part <> "-1"
 
-      RedisCache.key_in_cache?(cache_pid, current_time_part) == false and
+      RedisCache.key_in_cache?(cache_pid, str_current_time_part) == false and
           current_time_part != 0 ->
-        Integer.to_string(current_time_part) <> "-0"
+        str_current_time_part <> "-0"
 
       RedisCache.key_in_cache?(cache_pid, current_time_part) == true ->
-        IO.inspect(prev_sequence_part)
-        Integer.to_string(current_time_part) <> "-#{Integer.to_string(prev_sequence_part + 1)}"
+        str_current_time_part <> "-#{Integer.to_string(prev_sequence_part + 1)}"
 
       true ->
         :gen_tcp.send(
