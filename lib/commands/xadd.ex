@@ -54,21 +54,18 @@ defmodule Commands.XADD do
   end
 
   defp id_higher_than_prev_or_throw(full_current_id, prev_full_id, client) do
+    IO.puts("frst")
     {current_time_part, current_sequence_part} = convert_to_id(full_current_id)
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
 
     cond do
       current_time_part > prev_time_part ->
-        IO.puts("frst")
         full_current_id
 
       current_time_part == prev_time_part and current_sequence_part > prev_sequence_part ->
-        IO.puts("second")
         full_current_id
 
       true ->
-        IO.puts("third")
-
         :gen_tcp.send(
           client,
           "-#{@error}\r\n"
