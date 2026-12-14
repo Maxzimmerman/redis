@@ -59,12 +59,16 @@ defmodule Commands.XADD do
 
     cond do
       current_time_part > prev_time_part ->
+        IO.puts("frst")
         full_current_id
 
       current_time_part == prev_time_part and current_sequence_part > prev_sequence_part ->
+        IO.puts("second")
         full_current_id
 
       true ->
+        IO.puts("third")
+
         :gen_tcp.send(
           client,
           "-#{@error}\r\n"
