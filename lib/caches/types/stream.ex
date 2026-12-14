@@ -8,6 +8,6 @@ defmodule Caches.Types.Stream do
   def get_stream_id(_), do: nil
 
   def get_time_part_of_id(id) when is_binary(id) do
-    IO.inspect(String.graphemes(id))
+    IO.inspect(String.graphemes(id) |> Enum.first())
   end
 end
