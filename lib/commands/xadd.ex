@@ -79,7 +79,7 @@ defmodule Commands.XADD do
 
     cond do
       RedisCache.key_in_cache?(cache_pid, current_time_part) == false and
-          current_time_part == "0" ->
+          current_time_part == 0 ->
         Integer.to_string(current_time_part) <> "-1"
 
       RedisCache.key_in_cache?(cache_pid, current_time_part) == false and
