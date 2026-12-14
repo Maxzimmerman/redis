@@ -1,6 +1,8 @@
 defmodule RedisCache do
   use GenServer
 
+  alias Caches.Types.Stream
+
   def start_link() do
     GenServer.start_link(__MODULE__, name: __MODULE__)
   end
@@ -42,7 +44,10 @@ defmodule RedisCache do
     if state == %{} do
       {:reply, false, state}
     else
-      IO.inspect(Map.values(state))
+      IO.inspect(
+        Map.values(state)
+        |> Enum.each(fn %Stream{} = stream -> Stream.get_stream_id(stream) end)
+      )
     end
   end
 
