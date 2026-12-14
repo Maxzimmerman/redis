@@ -12,7 +12,7 @@ defmodule Commands.XADD do
   def execute(client, [key, id | fields], cache_pid) do
     with _ <- throw_if_id_default(client, id),
          prev_id = get_prev(cache_pid),
-         {:ok, validated_id} <- validate_id(id, prev_id, client) do
+         {:ok, validated_id} <- validate_id(cache_pid, id, prev_id, client) do
       IO.inspect(validated_id, label: "validated id")
       transform_and_add_to_cache(fields, validated_id, key, cache_pid)
       :gen_tcp.send(client, "$#{byte_size(validated_id)}\r\n#{validated_id}\r\n")
@@ -40,10 +40,10 @@ defmodule Commands.XADD do
     end
   end
 
-  defp validate_id(current_id, prev_id, client) do
+  defp validate_id(cache_pid, current_id, prev_id, client) do
     id =
       if String.ends_with?(current_id, "*") do
-        handle_auto_computed_id(current_id, prev_id, client)
+        handle_auto_computed_id(pid, current_id, prev_id, client)
       else
         id_higher_than_prev_or_throw(current_id, prev_id, client)
       end
@@ -70,12 +70,12 @@ defmodule Commands.XADD do
     end
   end
 
-  defp handle_auto_computed_id(id, prev_id, client) do
+  defp handle_auto_computed_id(cache_pid, id, prev_id, client) do
     {current_time_part, "*"} = convert_to_id(id)
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
 
     cond do
-      RedisCache.key_in_cache?(current_time_part) ->
+      RedisCache.key_in_cache?(cache_pid, current_time_part) ->
         Integer.to_string(current_time_part) <> "-0"
 
       prev_time_part == 0 ->

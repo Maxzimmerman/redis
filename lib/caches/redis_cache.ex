@@ -36,8 +36,8 @@ defmodule RedisCache do
   end
 
   @impl true
-  def handle_call({:in_cache, key}, _from, state) do
-    case state[key] do
+  def handle_call({:in_cache, time_part_of_key}, _from, state) do
+    case state[time_part_of_key] do
       nil -> false
       _key -> true
     end
@@ -104,8 +104,8 @@ defmodule RedisCache do
   public API
   """
 
-  def key_in_cache?(pid, key) do
-    GenServer.call(pid, {:in_cache, key})
+  def key_in_cache?(pid, time_part_of_key) do
+    GenServer.call(pid, {:in_cache, time_part_of_key})
   end
 
   def set(pid, key_value_pair) do
