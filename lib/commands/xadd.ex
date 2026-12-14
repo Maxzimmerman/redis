@@ -45,7 +45,6 @@ defmodule Commands.XADD do
       if String.ends_with?(current_id, "*") do
         handle_auto_computed_id(cache_pid, current_id, prev_id, client)
       else
-        IO.puts("frst")
         id_higher_than_prev_or_throw(current_id, prev_id, client)
       end
 
@@ -55,6 +54,7 @@ defmodule Commands.XADD do
   end
 
   defp id_higher_than_prev_or_throw(full_current_id, prev_full_id, client) do
+    IO.puts("frst")
     {current_time_part, current_sequence_part} = convert_to_id(full_current_id)
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
 
