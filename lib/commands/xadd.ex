@@ -74,7 +74,7 @@ defmodule Commands.XADD do
     {current_time_part, "*"} = convert_to_id(id)
     {_prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
 
-    IO.puts(prev_sequence_part)
+    IO.puts(current_time_part)
     IO.inspect(RedisCache.key_in_cache?(cache_pid, current_time_part))
 
     cond do
