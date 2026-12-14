@@ -72,7 +72,7 @@ defmodule Commands.XADD do
 
   defp handle_auto_computed_id(cache_pid, id, prev_id, client) do
     {current_time_part, "*"} = convert_to_id(id)
-    {prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
+    {_prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
 
     IO.puts(prev_sequence_part)
     IO.inspect(RedisCache.key_in_cache?(cache_pid, current_time_part))

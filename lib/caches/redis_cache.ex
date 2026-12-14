@@ -39,14 +39,14 @@ defmodule RedisCache do
 
   @impl true
   def handle_call({:in_cache, time_part_of_key}, _from, state) do
-    IO.inspect(state, label: "STATE")
-
     if state == %{} do
       {:reply, false, state}
     else
       ids =
         Map.values(state)
         |> Enum.map(fn stream -> Stream.get_stream_id(stream) |> Stream.get_time_part_of_id() end)
+
+      IO.inspect(ids)
 
       {:reply, time_part_of_key in ids, state}
     end
