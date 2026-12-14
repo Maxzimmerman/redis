@@ -47,6 +47,8 @@ defmodule RedisCache do
         |> Enum.map(fn stream -> Stream.get_stream_id(stream) |> Stream.get_time_part_of_id() end)
 
       IO.inspect(ids)
+      IO.puts(time_part_of_key)
+      IO.puts(time_part_of_key in ids)
 
       {:reply, time_part_of_key in ids, state}
     end
