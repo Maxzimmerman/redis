@@ -10,12 +10,15 @@ defmodule Commands.XADD do
 
   @impl true
   def execute(client, [key, id | fields], cache_pid) do
-    with _ <- throw_if_id_default(client, id),
-         prev_id = get_prev(cache_pid),
-         {:ok, validated_id} <- validate_id(cache_pid, id, prev_id, client) do
-      IO.inspect(validated_id, label: "validated id")
-      transform_and_add_to_cache(fields, validated_id, key, cache_pid)
-      :gen_tcp.send(client, "$#{byte_size(validated_id)}\r\n#{validated_id}\r\n")
+    prev_id = get_prev(cache_pid)
+
+    case validate_id(cache_pid, id, prev_id) do
+      {:ok, validated_id} ->
+        transform_and_add_to_cache(fields, validated_id, key, cache_pid)
+        :gen_tcp.send(client, "$#{byte_size(validated_id)}\r\n#{validated_id}\r\n")
+
+      {:error, message} ->
+        :gen_tcp.send(client, "-#{message}\r\n")
     end
   end
 
@@ -40,63 +43,48 @@ defmodule Commands.XADD do
     end
   end
 
-  defp validate_id(cache_pid, current_id, prev_id, client) do
-    id =
-      if String.ends_with?(current_id, "*") do
-        handle_auto_computed_id(cache_pid, current_id, prev_id, client)
-      else
-        id_higher_than_prev_or_throw(current_id, prev_id, client)
-      end
-
-    IO.inspect(id)
-
-    {:ok, id}
+  defp validate_id(_cache_pid, @default_id, _prev_id) do
+    {:error, @is_default_error}
   end
 
-  defp id_higher_than_prev_or_throw(full_current_id, prev_full_id, client) do
-    IO.puts("here")
+  defp validate_id(cache_pid, current_id, prev_id) do
+    if String.ends_with?(current_id, "*") do
+      handle_auto_computed_id(cache_pid, current_id, prev_id)
+    else
+      id_higher_than_prev(current_id, prev_id)
+    end
+  end
+
+  defp id_higher_than_prev(full_current_id, prev_full_id) do
     {current_time_part, current_sequence_part} = convert_to_id(full_current_id)
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
 
     cond do
       current_time_part > prev_time_part ->
-        full_current_id
+        {:ok, full_current_id}
 
       current_time_part == prev_time_part and current_sequence_part > prev_sequence_part ->
-        full_current_id
+        {:ok, full_current_id}
 
       true ->
-        :gen_tcp.send(
-          client,
-          "-#{@error}\r\n"
-        )
+        {:error, @error}
     end
   end
 
-  defp handle_auto_computed_id(cache_pid, id, prev_id, client) do
-    IO.puts("here2")
+  defp handle_auto_computed_id(cache_pid, id, prev_id) do
     {current_time_part, "*"} = convert_to_id(id)
     {_prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
 
     str_current_time_part = Integer.to_string(current_time_part)
 
-    cond do
-      RedisCache.key_in_cache?(cache_pid, str_current_time_part) == false and
-          current_time_part == 0 ->
-        str_current_time_part <> "-1"
-
-      RedisCache.key_in_cache?(cache_pid, str_current_time_part) == false and
-          current_time_part != 0 ->
-        str_current_time_part <> "-0"
-
-      RedisCache.key_in_cache?(cache_pid, str_current_time_part) == true ->
-        str_current_time_part <> "-#{Integer.to_string(prev_sequence_part + 1)}"
-
-      true ->
-        :gen_tcp.send(
-          client,
-          "-#{@error}\r\n"
-        )
+    if RedisCache.key_in_cache?(cache_pid, str_current_time_part) do
+      {:ok, str_current_time_part <> "-#{Integer.to_string(prev_sequence_part + 1)}"}
+    else
+      if current_time_part == 0 do
+        {:ok, str_current_time_part <> "-1"}
+      else
+        {:ok, str_current_time_part <> "-0"}
+      end
     end
   end
 
@@ -107,15 +95,6 @@ defmodule Commands.XADD do
       {String.to_integer(time_part), sequence_part}
     else
       {String.to_integer(time_part), String.to_integer(sequence_part)}
-    end
-  end
-
-  defp throw_if_id_default(client, full_id) do
-    if(full_id == @default_id) do
-      :gen_tcp.send(
-        client,
-        "-#{@is_default_error}\r\n"
-      )
     end
   end
 end
