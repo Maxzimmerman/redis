@@ -42,10 +42,7 @@ defmodule RedisCache do
     if state == %{} do
       {:reply, false, state}
     else
-      case state[time_part_of_key] do
-        nil -> false
-        _key -> true
-      end
+      IO.inspect(Map.values(state))
     end
   end
 
