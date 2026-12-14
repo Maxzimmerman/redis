@@ -37,6 +37,8 @@ defmodule RedisCache do
 
   @impl true
   def handle_call({:in_cache, time_part_of_key}, _from, state) do
+    IO.inspect(state, label: "STATE")
+
     case state[time_part_of_key] do
       nil -> false
       _key -> true
