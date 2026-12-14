@@ -44,10 +44,11 @@ defmodule RedisCache do
     if state == %{} do
       {:reply, false, state}
     else
-      IO.inspect(
+      IO.inspect(Map.values(state))
+
+      ids =
         Map.values(state)
         |> Enum.map(fn stream -> Stream.get_stream_id(stream) end)
-      )
     end
   end
 
