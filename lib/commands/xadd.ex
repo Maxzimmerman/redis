@@ -48,6 +48,8 @@ defmodule Commands.XADD do
         id_higher_than_prev_or_throw(current_id, prev_id, client)
       end
 
+    IO.inspect(id)
+
     {:ok, id}
   end
 
