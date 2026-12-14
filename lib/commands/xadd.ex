@@ -75,11 +75,11 @@ defmodule Commands.XADD do
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
 
     cond do
-      RedisCache.key_in_cache?(cache_pid, current_time_part) == false ->
-        Integer.to_string(current_time_part) <> "-0"
+      RedisCache.key_in_cache?(cache_pid, current_time_part) == false and current_time_part == "0" ->
+        Integer.to_string(current_time_part) <> "1"
 
-      prev_time_part == 0 ->
-        Integer.to_string(current_time_part) <> "-1"
+        RedisCache.key_in_cache?(cache_pid, current_time_part) == false and
+          current_time_part != "0"
 
       prev_time_part == current_time_part ->
         Integer.to_string(current_time_part) <> "-#{Integer.to_string(prev_sequence_part + 1)}"
