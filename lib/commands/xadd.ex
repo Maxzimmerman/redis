@@ -76,9 +76,6 @@ defmodule Commands.XADD do
 
     str_current_time_part = Integer.to_string(current_time_part)
 
-    IO.puts(current_time_part)
-    IO.inspect(RedisCache.key_in_cache?(cache_pid, str_current_time_part))
-
     cond do
       RedisCache.key_in_cache?(cache_pid, str_current_time_part) == false and
           current_time_part == 0 ->
