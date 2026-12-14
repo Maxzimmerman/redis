@@ -54,7 +54,7 @@ defmodule Commands.XADD do
   end
 
   defp id_higher_than_prev_or_throw(full_current_id, prev_full_id, client) do
-    IO.puts("frst")
+    IO.puts("here")
     {current_time_part, current_sequence_part} = convert_to_id(full_current_id)
     {prev_time_part, prev_sequence_part} = convert_to_id(prev_full_id)
 
@@ -74,6 +74,7 @@ defmodule Commands.XADD do
   end
 
   defp handle_auto_computed_id(cache_pid, id, prev_id, client) do
+    IO.puts("here2")
     {current_time_part, "*"} = convert_to_id(id)
     {_prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
 
