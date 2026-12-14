@@ -43,7 +43,7 @@ defmodule Commands.XADD do
   defp validate_id(cache_pid, current_id, prev_id, client) do
     id =
       if String.ends_with?(current_id, "*") do
-        handle_auto_computed_id(pid, current_id, prev_id, client)
+        handle_auto_computed_id(cache_pid, current_id, prev_id, client)
       else
         id_higher_than_prev_or_throw(current_id, prev_id, client)
       end
