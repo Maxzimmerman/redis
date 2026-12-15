@@ -9,7 +9,8 @@ defmodule Commands.XADD do
   @is_default_error "ERR The ID specified in XADD must be greater than 0-0"
 
   @impl true
-  def execute(client, [key, id | fields], cache_pid) do
+  def execute(client, [key, id | fields] = input, cache_pid) do
+    IO.inspect(input, label: "input")
     prev_id = get_prev(cache_pid)
 
     case validate_id(cache_pid, id, prev_id) do
