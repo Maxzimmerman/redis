@@ -68,7 +68,7 @@ defmodule Commands.Handler do
 
     args =
       Enum.reject(parts, fn s ->
-        String.starts_with?(s, "*") or String.starts_with?(s, "$") or s == "*"
+        (String.starts_with?(s, "*") and s == "*") or String.starts_with?(s, "$")
       end)
 
     command = List.first(args) |> String.upcase()
