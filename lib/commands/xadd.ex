@@ -9,6 +9,12 @@ defmodule Commands.XADD do
   @is_default_error "ERR The ID specified in XADD must be greater than 0-0"
 
   @impl true
+  def execute(client, [key, "*" | fields], cache_pid) do
+    IO.puts("right")
+    prev_id = get_prev(cache_pid)
+  end
+
+  @impl true
   def execute(client, [key, id | fields] = input, cache_pid) do
     IO.inspect(input, label: "IPUT")
     prev_id = get_prev(cache_pid)
@@ -21,12 +27,6 @@ defmodule Commands.XADD do
       {:error, message} ->
         :gen_tcp.send(client, "-#{message}\r\n")
     end
-  end
-
-  @impl true
-  def execute(client, [key, "*" | fields], cache_pid) do
-    IO.puts("right")
-    prev_id = get_prev(cache_pid)
   end
 
   defp transform_and_add_to_cache(fields, id, key, cache_pid) do
