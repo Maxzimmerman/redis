@@ -64,6 +64,7 @@ defmodule Commands.Handler do
   defp encode_data(data) do
     IO.inspect(data, label: "DATA")
     parts = String.split(data, "\r\n", trim: true)
+    IO.inspect(parts)
 
     args =
       Enum.reject(parts, fn s -> String.starts_with?(s, "*") or String.starts_with?(s, "$") end)
