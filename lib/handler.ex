@@ -62,6 +62,7 @@ defmodule Commands.Handler do
   end
 
   defp encode_data(data) do
+    IO.inspect(data, label: "DATA")
     parts = String.split(data, "\r\n", trim: true)
 
     args =
