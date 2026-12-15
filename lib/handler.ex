@@ -47,7 +47,6 @@ defmodule Commands.Handler do
       {:ok, data} ->
         {command, message} = encode_data(data)
 
-        IO.inspect(message, label: "Message")
         find_command(command).execute(client, message, cache_pid)
 
         handle_client_async(client, cache_pid)
@@ -62,9 +61,7 @@ defmodule Commands.Handler do
   end
 
   defp encode_data(data) do
-    IO.inspect(data, label: "DATA")
     parts = String.split(data, "\r\n", trim: true)
-    IO.inspect(parts)
 
     args =
       Enum.reject(parts, fn s ->
