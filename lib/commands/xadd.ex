@@ -22,6 +22,20 @@ defmodule Commands.XADD do
     end
   end
 
+  def execute(client, ["*", id | fields], cache_pid) do
+    IO.puts("right")
+    prev_id = get_prev(cache_pid)
+
+    case validate_id(cache_pid, id, prev_id) do
+      {:ok, validated_id} ->
+        transform_and_add_to_cache(fields, validated_id, key, cache_pid)
+        :gen_tcp.send(client, "$#{byte_size(validated_id)}\r\n#{validated_id}\r\n")
+
+      {:error, message} ->
+        :gen_tcp.send(client, "-#{message}\r\n")
+    end
+  end
+
   defp transform_and_add_to_cache(fields, id, key, cache_pid) do
     updated_fields =
       fields
