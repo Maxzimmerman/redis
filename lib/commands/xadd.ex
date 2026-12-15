@@ -23,7 +23,7 @@ defmodule Commands.XADD do
   end
 
   @impl true
-  def execute(client, ["*", id | fields], cache_pid) do
+  def execute(client, [key, "*" | fields], cache_pid) do
     IO.puts("right")
     prev_id = get_prev(cache_pid)
   end
