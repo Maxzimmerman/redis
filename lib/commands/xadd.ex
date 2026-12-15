@@ -10,7 +10,6 @@ defmodule Commands.XADD do
 
   @impl true
   def execute(client, [key, id | fields] = input, cache_pid) do
-    IO.inspect(input, label: "input")
     prev_id = get_prev(cache_pid)
 
     case validate_id(cache_pid, id, prev_id) do

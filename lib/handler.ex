@@ -47,6 +47,7 @@ defmodule Commands.Handler do
       {:ok, data} ->
         {command, message} = encode_data(data)
 
+        IO.inspect(message, label: "Message")
         find_command(command).execute(client, message, cache_pid)
 
         handle_client_async(client, cache_pid)
