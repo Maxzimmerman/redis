@@ -71,11 +71,6 @@ defmodule Commands.Handler do
         String.starts_with?(s, "*") or String.starts_with?(s, "$") or s == "*"
       end)
 
-    special =
-      Enum.filter(parts, fn s -> s == "*" end)
-
-    args = args ++ special
-
     command = List.first(args) |> String.upcase()
     {command, Enum.drop(args, 1)}
   end
