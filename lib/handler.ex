@@ -67,7 +67,9 @@ defmodule Commands.Handler do
     IO.inspect(parts)
 
     args =
-      Enum.reject(parts, fn s -> String.starts_with?(s, "*") or String.starts_with?(s, "$") end)
+      Enum.reject(parts, fn s ->
+        String.starts_with?(s, "*") or (String.starts_with?(s, "$") and s != "*")
+      end)
 
     special =
       Enum.filter(parts, fn s -> s == "*" end)
