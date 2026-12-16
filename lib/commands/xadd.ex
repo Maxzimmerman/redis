@@ -14,6 +14,7 @@ defmodule Commands.XADD do
     prev_id = get_prev(cache_pid)
 
     current_id = System.os_time(:millisecond)
+    IO.inspect(current_id)
 
     transform_and_add_to_cache(fields, current_id, key, cache_pid)
     :gen_tcp.send(client, "$#{byte_size(current_id)}\r\n#{current_id}\r\n")
