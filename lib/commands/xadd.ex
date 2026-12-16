@@ -25,9 +25,9 @@ defmodule Commands.XADD do
     IO.inspect(current_id)
 
     if RedisCache.key_in_cache?(cache_pid, str_current_time_part) do
-      str_current_time_part <> Integer.to_string(prev_id + 1)
+      str_current_time_part <> "-" <> Integer.to_string(prev_id + 1)
     else
-      str_current_time_part <> "0"
+      str_current_time_part <> "-" <> "0"
     end
   end
 
