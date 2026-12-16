@@ -22,7 +22,6 @@ defmodule Commands.XADD do
   defp construct_fully_auto_id(cache_pid, prev_id) do
     current_id = System.os_time(:millisecond)
     str_current_time_part = Integer.to_string(current_id)
-    IO.inspect(current_id)
 
     if RedisCache.key_in_cache?(cache_pid, str_current_time_part) do
       str_current_time_part <> "-" <> Integer.to_string(prev_id + 1)
