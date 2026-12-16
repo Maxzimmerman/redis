@@ -10,7 +10,6 @@ defmodule Commands.XADD do
 
   @impl true
   def execute(client, [key, "*" | fields], cache_pid) do
-    IO.puts("right")
     prev_id = get_prev(cache_pid)
 
     current_id = construct_fully_auto_id(cache_pid, prev_id)
