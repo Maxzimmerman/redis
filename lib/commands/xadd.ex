@@ -13,11 +13,22 @@ defmodule Commands.XADD do
     IO.puts("right")
     prev_id = get_prev(cache_pid)
 
-    current_id = System.os_time(:millisecond)
-    IO.inspect(current_id)
+    current_id = construct_fully_auto_id(cache_pid, prev_id)
 
     transform_and_add_to_cache(fields, current_id, key, cache_pid)
     :gen_tcp.send(client, "$#{byte_size(current_id)}\r\n#{current_id}\r\n")
+  end
+
+  defp construct_fully_auto_id(cache_pid, prev_id) do
+    current_id = System.os_time(:millisecond)
+    str_current_time_part = Integer.to_string(current_id)
+    IO.inspect(current_id)
+
+    if RedisCache.key_in_cache?(cache_pid, str_current_time_part) do
+      str_current_time_part <> Integer.to_string(prev_id + 1)
+    else
+      str_current_time_part <> "0"
+    end
   end
 
   @impl true
