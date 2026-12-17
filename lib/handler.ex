@@ -13,6 +13,7 @@ defmodule Commands.Handler do
   alias Commands.BLPop
   alias Commands.Type
   alias Commands.XADD
+  alias Commands.XRange
 
   @commands %{
     "PING" => Ping,
@@ -26,7 +27,8 @@ defmodule Commands.Handler do
     "LPOP" => LPop,
     "BLPOP" => BLPop,
     "TYPE" => Type,
-    "XADD" => XADD
+    "XADD" => XADD,
+    "XRANGE" => XRange
   }
 
   def handle_connections_async(socket, cache_pid) do
