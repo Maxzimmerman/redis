@@ -16,6 +16,6 @@ defmodule Caches.Types.Stream do
     [first | second] = String.split(id, "-")
     IO.puts(first)
     IO.puts(second)
-    {String.to_integer(first), String.to_integer(second)}
+    {first, second}
   end
 end
