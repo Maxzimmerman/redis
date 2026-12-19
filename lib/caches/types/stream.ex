@@ -11,4 +11,9 @@ defmodule Caches.Types.Stream do
     [first | _] = String.split(id, "-")
     first
   end
+
+  def convert_id_to_number(id) when is_binary(id) do
+    [first | second] = String.split(id, "-")
+    {String.to_float(first), String.to_integer(second)}
+  end
 end

@@ -5,8 +5,10 @@ defmodule Commands.XRange do
   alias RedisCache
 
   @impl true
-  def execute(client, params, cache_id) do
+  def execute(client, [key, start_id, stop_id] = params, cache_id) do
     IO.inspect(params)
+    IO.inspect(Stream.convert_id_to_number(start_id))
+    IO.inspect(Stream.convert_id_to_number(stop_id))
     IO.inspect(RedisCache.get_between_range(cache_id, "", ""))
   end
 end
