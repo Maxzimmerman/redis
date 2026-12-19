@@ -57,6 +57,11 @@ defmodule RedisCache do
     {:reply, :ok, new_state}
   end
 
+  @impl true
+  def handle_call({:get_in_range, start, stop}, _from, state) do
+    IO.inspect(state)
+  end
+
   @doc """
   list operations
   """
@@ -110,6 +115,10 @@ defmodule RedisCache do
   @doc """
   public API
   """
+
+  def get_between_range(pid, start, end) do
+    GenServer.call(pid, {:get_in_range, start, end})
+  end
 
   def key_in_cache?(pid, time_part_of_key) do
     GenServer.call(pid, {:in_cache, time_part_of_key})

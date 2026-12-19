@@ -30,7 +30,7 @@ defmodule Commands.XADD do
   end
 
   @impl true
-  def execute(client, [key, id | fields] = input, cache_pid) do
+  def execute(client, [key, id | fields], cache_pid) do
     prev_id = get_prev(cache_pid)
 
     case validate_id(cache_pid, id, prev_id) do
