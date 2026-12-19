@@ -7,6 +7,6 @@ defmodule Commands.XRange do
   @impl true
   def execute(client, params, cache_id) do
     IO.inspect(params)
-    IO.inspect(RedisCache)
+    IO.inspect(RedisCache.get_between_range(cache_id, "", ""))
   end
 end
