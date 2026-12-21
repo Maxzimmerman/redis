@@ -11,10 +11,6 @@ defmodule RedisCache do
   def init(_args) do
     data = %{}
 
-    receive do
-      {:state_update} -> IO.inspect(data, label: "after send")
-    end
-
     {:ok, data}
   end
 
@@ -223,5 +219,9 @@ defmodule RedisCache do
   defp pop_right(count, queue) do
     {{:value, _}, updated_queue} = :queue.out_r(queue)
     pop_right(count - 1, updated_queue)
+  end
+
+  receive do
+    {:state_update} -> IO.inspect(data, label: "after send")
   end
 end
