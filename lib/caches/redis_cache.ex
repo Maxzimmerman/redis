@@ -23,6 +23,10 @@ defmodule RedisCache do
 
   @impl true
   def handle_call({:get, key}, _from, state) do
+    receive do
+      {:state_update} -> IO.inspect(state, label: "after send")
+    end
+
     value = state[key]
     {:reply, value, state}
   end
@@ -55,10 +59,6 @@ defmodule RedisCache do
     [{key, value}] = Map.to_list(key_value_pair)
     new_state = Map.put(state, key, value)
     send(self(), {:state_update})
-
-    receive do
-      {:state_update} -> IO.inspect(state)
-    end
 
     {:reply, :ok, new_state}
   end
