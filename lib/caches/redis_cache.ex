@@ -220,8 +220,4 @@ defmodule RedisCache do
     {{:value, _}, updated_queue} = :queue.out_r(queue)
     pop_right(count - 1, updated_queue)
   end
-
-  receive do
-    {:state_update} -> IO.inspect("test", label: "after send")
-  end
 end
