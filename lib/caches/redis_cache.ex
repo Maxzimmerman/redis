@@ -222,6 +222,6 @@ defmodule RedisCache do
   end
 
   receive do
-    {:state_update} -> IO.inspect(data, label: "after send")
+    {:state_update} -> IO.inspect("test", label: "after send")
   end
 end
