@@ -54,7 +54,6 @@ defmodule RedisCache do
   def handle_call({:add, key_value_pair}, _from, state) do
     [{key, value}] = Map.to_list(key_value_pair)
     new_state = Map.put(state, key, value)
-    send(self(), {:state_update})
 
     {:reply, :ok, new_state}
   end
