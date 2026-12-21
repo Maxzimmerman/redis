@@ -9,8 +9,8 @@ defmodule Commands.XRange do
     IO.inspect(params)
     IO.inspect(start_id)
     IO.inspect(stop_id)
-    IO.puts(Stream.convert_id_to_number(start_id))
-    IO.puts(Stream.convert_id_to_number(stop_id))
+    IO.inspect(Stream.convert_id_to_number(start_id))
+    IO.inspect(Stream.convert_id_to_number(stop_id))
     IO.inspect(RedisCache.get_between_range(cache_id, "", ""))
   end
 end
