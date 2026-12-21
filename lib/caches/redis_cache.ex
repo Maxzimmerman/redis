@@ -60,6 +60,7 @@ defmodule RedisCache do
   @impl true
   def handle_call({:get_in_range, start, stop}, _from, state) do
     IO.inspect(state)
+    IO.inspect(Map.to_list(state))
   end
 
   @doc """
