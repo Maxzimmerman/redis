@@ -12,7 +12,7 @@ defmodule RedisCache do
     data = %{}
 
     receive do
-      {:state_update} -> IO.inspect(state, label: "after send")
+      {:state_update} -> IO.inspect(data, label: "after send")
     end
 
     {:ok, data}
