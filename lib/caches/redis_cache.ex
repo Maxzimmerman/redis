@@ -11,6 +11,10 @@ defmodule RedisCache do
   def init(_args) do
     data = %{}
 
+    receive do
+      {:state_update} -> IO.inspect(state, label: "after send")
+    end
+
     {:ok, data}
   end
 
@@ -23,10 +27,6 @@ defmodule RedisCache do
 
   @impl true
   def handle_call({:get, key}, _from, state) do
-    receive do
-      {:state_update} -> IO.inspect(state, label: "after send")
-    end
-
     value = state[key]
     {:reply, value, state}
   end
