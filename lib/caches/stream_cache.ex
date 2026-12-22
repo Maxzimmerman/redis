@@ -79,28 +79,6 @@ defmodule StreamCache do
   end
 
   @impl true
-  def handle_call({:pop_right, key, number_to_remove}, _from, state) do
-    number_to_remove = String.to_integer(number_to_remove)
-    items_removed = Enum.slice(:queue.to_list(state[key]), 0, number_to_remove)
-
-    updated_queue = pop_right(number_to_remove, state[key])
-    updated_state = Map.put(state, key, updated_queue)
-
-    {:reply, items_removed, updated_state}
-  end
-
-  @impl true
-  def handle_call({:pop_left, key, number_to_remove}, _from, state) do
-    number_to_remove = String.to_integer(number_to_remove)
-    items_removed = Enum.slice(:queue.to_list(state[key]), 0, number_to_remove)
-
-    updated_queue = pop_left_queue(number_to_remove, state[key])
-    new_state = Map.put(state, key, updated_queue)
-
-    {:reply, items_removed, new_state}
-  end
-
-  @impl true
   def handle_call({:get_length, key}, _form, state) do
     case state[key] do
       nil -> {:reply, nil, state}
