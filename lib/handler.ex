@@ -16,14 +16,14 @@ defmodule Commands.Handler do
   alias Commands.XRange
 
   @commands %{
-    "PING" => Ping,
-    "ECHO" => Echo,
-    "SET" => Set,
-    "GET" => Get,
-    "RPUSH" => RPush,
-    "LPUSH" => LPush,
-    "LRANGE" => LRange,
-    "LLEN" => LLen,
+    "PING" => {Ping, :none},
+    "ECHO" => {Echo, :none},
+    "SET" => {Set, :list},
+    "GET" => {Get, :list},
+    "RPUSH" => {RPush, :list},
+    "LPUSH" => {LPush, :list},
+    "LRANGE" => {LRange, :list},
+    "LLEN" => {LLen, :list},
     "LPOP" => LPop,
     "BLPOP" => BLPop,
     "TYPE" => Type,
