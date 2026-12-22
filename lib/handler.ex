@@ -31,27 +31,28 @@ defmodule Commands.Handler do
     "XRANGE" => {XRange, :stream}
   }
 
-  def handle_connections_async(socket, cache_pid) do
+  def handle_connections_async(socket) do
     case :gen_tcp.accept(socket) do
       {:ok, client} ->
-        {:ok, pid} = Task.start(fn -> handle_client_async(client, cache_pid) end)
+        {:ok, pid} = Task.start(fn -> handle_client_async(client) end)
         :gen_tcp.controlling_process(client, pid)
 
       {:error, reason} ->
         Logger.error("Error accepting connection: #{reason}")
     end
 
-    handle_connections_async(socket, cache_pid)
+    handle_connections_async(socket)
   end
 
-  def handle_client_async(client, cache_pid) do
+  def handle_client_async(client) do
     case :gen_tcp.recv(client, 0) do
       {:ok, data} ->
         {command, message} = encode_data(data)
 
+        {:ok, cache_pid} = RedisCache.start_link()
         find_command(command).execute(client, message, cache_pid)
 
-        handle_client_async(client, cache_pid)
+        handle_client_async(client)
 
       {:error, :closed} ->
         :gen_tcp.close(client)
