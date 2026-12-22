@@ -1,4 +1,4 @@
-defmodule StramCache do
+defmodule StreamCache do
   use GenServer
 
   alias Caches.Types.Stream
