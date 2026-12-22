@@ -49,14 +49,14 @@ defmodule Commands.Handler do
       {:ok, data} ->
         {command, message} = encode_data(data)
 
-        maybe_execute_with_cache(command, message)
+        maybe_execute_with_cache(client, command, message)
 
       {:error, :closed} ->
         :gen_tcp.close(client)
     end
   end
 
-  defp maybe_execute_with_cache(command) do
+  defp maybe_execute_with_cache(client, command, message) do
     {:ok, cache_pid} = RedisCache.start_link()
     {:ok, stream_cache_pid} = StreamCache.start_link()
 
