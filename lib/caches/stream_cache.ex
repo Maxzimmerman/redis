@@ -58,11 +58,6 @@ defmodule StreamCache do
     {:reply, :ok, new_state}
   end
 
-  @impl true
-  def handle_call({:get_in_range, start, stop}, _from, state) do
-    IO.inspect(state)
-  end
-
   @doc """
   list operations
   """
