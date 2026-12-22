@@ -60,7 +60,7 @@ defmodule Commands.Handler do
     {:ok, cache_pid} = RedisCache.start_link()
     {:ok, stream_cache_pid} = StreamCache.start_link()
 
-    {module, cache_type} = find_command(command, message)
+    {module, cache_type} = find_command(command)
 
     case cache_type do
       :none -> module.execute(client, message)
