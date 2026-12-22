@@ -24,11 +24,11 @@ defmodule Commands.Handler do
     "LPUSH" => {LPush, :list},
     "LRANGE" => {LRange, :list},
     "LLEN" => {LLen, :list},
-    "LPOP" => LPop,
-    "BLPOP" => BLPop,
-    "TYPE" => Type,
-    "XADD" => XADD,
-    "XRANGE" => XRange
+    "LPOP" => {LPop, :list},
+    "BLPOP" => {BLPop, :list},
+    "TYPE" => {Type, :list},
+    "XADD" => {XADD, :stream},
+    "XRANGE" => {XRange, :stream}
   }
 
   def handle_connections_async(socket, cache_pid) do
