@@ -50,6 +50,7 @@ defmodule Commands.Handler do
         {command, message} = encode_data(data)
 
         {:ok, cache_pid} = RedisCache.start_link()
+        {:ok, stream_cache_pid} = StreamCache.start_link()
         find_command(command).execute(client, message, cache_pid)
 
         handle_client_async(client)
