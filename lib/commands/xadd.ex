@@ -2,7 +2,7 @@ defmodule Commands.XADD do
   @behaviour Commands.Behaviour
 
   alias Caches.Types.Stream
-  alias RedisCache
+  alias StreamCache
 
   @default_id "0-0"
   @error "ERR The ID specified in XADD is equal or smaller than the target stream top item"
@@ -22,7 +22,7 @@ defmodule Commands.XADD do
     current_id = System.os_time(:millisecond)
     str_current_time_part = Integer.to_string(current_id)
 
-    if RedisCache.key_in_cache?(cache_pid, str_current_time_part) do
+    if StreamCache.key_in_cache?(cache_pid, str_current_time_part) do
       str_current_time_part <> "-" <> Integer.to_string(prev_id + 1)
     else
       str_current_time_part <> "-" <> "0"
@@ -51,11 +51,11 @@ defmodule Commands.XADD do
 
     stream = %Stream{id: id, fields: updated_fields}
 
-    RedisCache.set(cache_pid, %{key => stream})
+    StreamCache.set(cache_pid, %{key => stream})
   end
 
   defp get_prev(cache_pid) do
-    case RedisCache.get_most_recent(cache_pid) do
+    case StreamCache.get_most_recent(cache_pid) do
       :empty ->
         @default_id
 
@@ -98,7 +98,7 @@ defmodule Commands.XADD do
 
     str_current_time_part = Integer.to_string(current_time_part)
 
-    if RedisCache.key_in_cache?(cache_pid, str_current_time_part) do
+    if StreamCache.key_in_cache?(cache_pid, str_current_time_part) do
       {:ok, str_current_time_part <> "-#{Integer.to_string(prev_sequence_part + 1)}"}
     else
       if current_time_part == 0 do
