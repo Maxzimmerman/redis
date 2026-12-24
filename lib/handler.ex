@@ -60,7 +60,7 @@ defmodule Commands.Handler do
     end
   end
 
-  defp maybe_execute_with_cache(client, command, message) do
+  defp maybe_execute_with_cache(client, command, message, {redis_cache_pid, stream_cache_pid}) do
     {module, cache_type} = find_command(command)
 
     case cache_type do
