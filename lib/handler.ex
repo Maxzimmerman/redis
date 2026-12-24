@@ -31,27 +31,29 @@ defmodule Commands.Handler do
     "XRANGE" => {XRange, :stream}
   }
 
-  def handle_connections_async(socket) do
+  def handle_connections_async(socket, {redis_cache_pid, stream_cache_pid}) do
     case :gen_tcp.accept(socket) do
       {:ok, client} ->
-        {:ok, pid} = Task.start(fn -> handle_client_async(client) end)
+        {:ok, pid} =
+          Task.start(fn -> handle_client_async(client, {redis_cache_pid, stream_cache_pid}) end)
+
         :gen_tcp.controlling_process(client, pid)
 
       {:error, reason} ->
         Logger.error("Error accepting connection: #{reason}")
     end
 
-    handle_connections_async(socket)
+    handle_connections_async(socket, {redis_cache_pid, stream_cache_pid})
   end
 
-  def handle_client_async(client) do
+  def handle_client_async(client, {redis_cache_pid, stream_cache_pid}) do
     case :gen_tcp.recv(client, 0) do
       {:ok, data} ->
         {command, message} = encode_data(data)
 
-        maybe_execute_with_cache(client, command, message)
+        maybe_execute_with_cache(client, command, message, {redis_cache_pid, stream_cache_pid})
 
-        handle_client_async(client)
+        handle_client_async(client, {redis_cache_pid, stream_cache_pid})
 
       {:error, :closed} ->
         :gen_tcp.close(client)
@@ -59,9 +61,6 @@ defmodule Commands.Handler do
   end
 
   defp maybe_execute_with_cache(client, command, message) do
-    {:ok, cache_pid} = RedisCache.start_link()
-    {:ok, stream_cache_pid} = StreamCache.start_link()
-
     {module, cache_type} = find_command(command)
 
     case cache_type do
