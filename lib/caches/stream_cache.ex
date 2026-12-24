@@ -66,6 +66,7 @@ defmodule StreamCache do
 
         stream ->
           IO.puts("not new stream")
+          IO.inspect(value)
           id = Stream.get_stream_id(value)
           Map.put(state, key, Map.put(stream, id, value))
       end
