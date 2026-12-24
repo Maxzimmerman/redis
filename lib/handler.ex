@@ -65,7 +65,7 @@ defmodule Commands.Handler do
 
     case cache_type do
       :none -> module.execute(client, message)
-      :list -> module.execute(client, message, cache_pid)
+      :list -> module.execute(client, message, redis_cache_pid)
       :stream -> module.execute(client, message, stream_cache_pid)
     end
   end
