@@ -119,6 +119,7 @@ defmodule RedisCache do
   """
 
   def get_between_range(pid, start, stop) do
+    IO.puts("j")
     GenServer.call(pid, {:get_in_range, start, stop})
   end
 
