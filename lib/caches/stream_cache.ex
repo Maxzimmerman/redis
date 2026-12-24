@@ -54,6 +54,8 @@ defmodule StreamCache do
   def handle_call({:add, key_value_pair}, _from, state) do
     [{key, value}] = Map.to_list(key_value_pair)
 
+    IO.inspect(Map.get(state, key))
+
     case Map.get(state, key) do
       nil -> IO.puts("new stream")
       _ -> IO.puts("not new stream")
