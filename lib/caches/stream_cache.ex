@@ -34,6 +34,7 @@ defmodule StreamCache do
         nil ->
           nil
 
+        stream ->
           stream
           |> Map.to_list()
           |> List.last()
