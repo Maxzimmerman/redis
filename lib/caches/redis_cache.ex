@@ -9,7 +9,7 @@ defmodule RedisCache do
 
   @impl true
   def init(_args) do
-    data = %{%{}}
+    data = %{}
 
     {:ok, data}
   end
