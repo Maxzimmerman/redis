@@ -67,6 +67,7 @@ defmodule StreamCache do
     [{key, values}] = Map.to_list(key_value_pair)
     new_list = :queue.join(Map.get(state, key), :queue.from_list(values))
     new_state = Map.put(state, key, new_list)
+    IO.inspect(new_state)
     {:reply, :ok, new_state}
   end
 
