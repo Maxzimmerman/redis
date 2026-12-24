@@ -10,7 +10,7 @@ defmodule Commands.XADD do
 
   @impl true
   def execute(client, [key, "*" | fields], cache_pid) do
-    prev_id = get_prev(key, cache_pid)
+    prev_id = get_prev(cache_pid, key)
 
     current_id = construct_fully_auto_id(cache_pid, prev_id)
 
@@ -20,7 +20,7 @@ defmodule Commands.XADD do
 
   @impl true
   def execute(client, [key, id | fields], cache_pid) do
-    prev_id = get_prev(key, cache_pid)
+    prev_id = get_prev(cache_pid, key)
 
     case validate_id(cache_pid, id, prev_id) do
       {:ok, validated_id} ->
