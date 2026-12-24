@@ -30,9 +30,14 @@ defmodule StreamCache do
   @impl true
   def handle_call({:get_most_recent, key}, _from, state) do
     most_recent =
-      state
-      |> Map.to_list()
-      |> List.last()
+      case Map.get(state, key) do
+        nil ->
+          nil
+
+          stream
+          |> Map.to_list()
+          |> List.last()
+      end
 
     {:reply, most_recent, state}
   end
