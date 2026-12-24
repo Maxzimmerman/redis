@@ -28,7 +28,7 @@ defmodule StreamCache do
   end
 
   @impl true
-  def handle_call(:get_most_recent, _from, state) do
+  def handle_call({:get_most_recent, key}, _from, state) do
     most_recent =
       state
       |> Map.to_list()
@@ -120,8 +120,8 @@ defmodule StreamCache do
     GenServer.call(pid, {:add, key_value_pair})
   end
 
-  def get_most_recent(pid) do
-    case GenServer.call(pid, :get_most_recent) do
+  def get_most_recent(pid, key) do
+    case GenServer.call(pid, {:get_most_recent, key}) do
       nil -> :empty
       value -> value
     end

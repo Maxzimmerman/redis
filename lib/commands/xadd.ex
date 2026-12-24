@@ -20,7 +20,7 @@ defmodule Commands.XADD do
 
   @impl true
   def execute(client, [key, id | fields], cache_pid) do
-    prev_id = get_prev(cache_pid)
+    prev_id = get_prev(key, cache_pid)
 
     case validate_id(cache_pid, id, prev_id) do
       {:ok, validated_id} ->
@@ -54,8 +54,8 @@ defmodule Commands.XADD do
     StreamCache.set(cache_pid, %{key => stream})
   end
 
-  defp get_prev(cache_pid) do
-    case StreamCache.get_most_recent(cache_pid) do
+  defp get_prev(key, cache_pid) do
+    case StreamCache.get_most_recent(key, cache_pid) do
       :empty ->
         @default_id
 
