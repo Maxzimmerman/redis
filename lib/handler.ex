@@ -51,6 +51,8 @@ defmodule Commands.Handler do
 
         maybe_execute_with_cache(client, command, message)
 
+        handle_client_async(client)
+
       {:error, :closed} ->
         :gen_tcp.close(client)
     end
