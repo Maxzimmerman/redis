@@ -18,17 +18,6 @@ defmodule Commands.XADD do
     :gen_tcp.send(client, "$#{byte_size(current_id)}\r\n#{current_id}\r\n")
   end
 
-  defp construct_fully_auto_id(cache_pid, prev_id) do
-    current_id = System.os_time(:millisecond)
-    str_current_time_part = Integer.to_string(current_id)
-
-    if StreamCache.key_in_cache?(cache_pid, str_current_time_part) do
-      str_current_time_part <> "-" <> Integer.to_string(prev_id + 1)
-    else
-      str_current_time_part <> "-" <> "0"
-    end
-  end
-
   @impl true
   def execute(client, [key, id | fields], cache_pid) do
     prev_id = get_prev(cache_pid)
@@ -40,6 +29,17 @@ defmodule Commands.XADD do
 
       {:error, message} ->
         :gen_tcp.send(client, "-#{message}\r\n")
+    end
+  end
+
+  defp construct_fully_auto_id(cache_pid, prev_id) do
+    current_id = System.os_time(:millisecond)
+    str_current_time_part = Integer.to_string(current_id)
+
+    if StreamCache.key_in_cache?(cache_pid, str_current_time_part) do
+      str_current_time_part <> "-" <> Integer.to_string(prev_id + 1)
+    else
+      str_current_time_part <> "-" <> "0"
     end
   end
 
