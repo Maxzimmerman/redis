@@ -54,6 +54,7 @@ defmodule StreamCache do
   def handle_call({:add, key_value_pair}, _from, state) do
     [{key, value}] = Map.to_list(key_value_pair)
 
+    IO.inpsect(key)
     IO.inspect(Map.get(state, key))
 
     case Map.get(state, key) do
