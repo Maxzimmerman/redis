@@ -16,7 +16,7 @@ defmodule Commands.XRange do
       entries ->
         IO.inspect(entries)
         IO.inspect(build_array_resp(entries))
-        :gen_tcp.send(client, "*0\r\n")
+        :gen_tcp.send(client, build_array_resp(entries))
     end
   end
 
