@@ -93,19 +93,6 @@ defmodule StreamCache do
     {:reply, entries_in_range, state}
   end
 
-  defp get_range(stream, start, stop) do
-    ids_in_range =
-      Map.keys(stream)
-      |> Enum.filter(fn id -> id >= start and id <= stop end)
-
-    entries_in_range =
-      for id <- ids_in_range do
-        Map.get(stream, id)
-      end
-
-    entries_in_range
-  end
-
   @doc """
   public API
   """
@@ -132,5 +119,18 @@ defmodule StreamCache do
       nil -> :empty
       value -> value
     end
+  end
+
+  defp get_range(stream, start, stop) do
+    ids_in_range =
+      Map.keys(stream)
+      |> Enum.filter(fn id -> id >= start and id <= stop end)
+
+    entries_in_range =
+      for id <- ids_in_range do
+        Map.get(stream, id)
+      end
+
+    entries_in_range
   end
 end
