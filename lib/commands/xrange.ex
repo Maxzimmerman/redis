@@ -21,15 +21,17 @@ defmodule Commands.XRange do
   end
 
   defp build_array_resp(entries) do
-    build(entries, "")
+    {entries, l} = build(entries, "", 0)
+
+    "*#{l}}\r\n" <> entries
   end
 
-  defp build([], acc), do: acc
+  defp build([], acc, l), do: {acc, l}
 
-  defp build([%Stream{id: id, fields: fields} | rest], acc) do
+  defp build([%Stream{id: id, fields: fields} | rest], acc, l) do
     element =
       "*2\r\n#{id}\r\n*#{Enum.count(fields)}\r\n"
 
-    build(rest, acc <> element)
+    build(rest, acc <> element, l + 1)
   end
 end
