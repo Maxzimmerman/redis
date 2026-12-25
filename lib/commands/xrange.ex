@@ -29,10 +29,10 @@ defmodule Commands.XRange do
   defp build([], acc, l), do: {acc, l}
 
   defp build([%Stream{id: id, fields: fields} | rest], acc, l) do
-    IO.inspect(Map.keys(fields))
+    field_keys = Map.keys(fields)
 
     element =
-      "*2\r\n$#{byte_size(id)}\r\n#{id}\r\n*#{Enum.count(fields)}\r\n"
+      "*2\r\n$#{byte_size(id)}\r\n#{id}\r\n*#{Enum.count(fields)}\r\n#{Enum.map(field_keys, fn key -> "$#{byte_size(key)}\r\n#{key}\r\n$#{byte_size(byte_size(Map.get(fields, key)))}\r\n#{Map.get(fields, key)}\r\n" end)}"
 
     build(rest, acc <> element, l + 1)
   end
