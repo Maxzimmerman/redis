@@ -29,6 +29,8 @@ defmodule Commands.XRange do
   defp build([], acc, l), do: {acc, l}
 
   defp build([%Stream{id: id, fields: fields} | rest], acc, l) do
+    IO.inspect(Map.to_list(fields))
+
     element =
       "*2\r\n$#{byte_size(id)}\r\n#{id}\r\n*#{Enum.count(fields)}\r\n"
 
