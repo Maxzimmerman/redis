@@ -84,32 +84,10 @@ defmodule StreamCache do
     {:reply, :ok, new_state}
   end
 
-  @doc """
-  list operations
-  """
-
   @impl true
-  def handle_call({:update, key_value_pair}, _from, state) do
-    [{key, values}] = Map.to_list(key_value_pair)
-    new_list = :queue.join(Map.get(state, key), :queue.from_list(values))
-    new_state = Map.put(state, key, new_list)
-    {:reply, :ok, new_state}
-  end
-
-  @impl true
-  def handle_call({:update_prepend, key_value_pair}, _from, state) do
-    [{key, value}] = Map.to_list(key_value_pair)
-    new_list = :queue.join(:queue.from_list(value), Map.get(state, key))
-    new_state = Map.put(state, key, new_list)
-    {:reply, :ok, new_state}
-  end
-
-  @impl true
-  def handle_call({:get_length, key}, _form, state) do
-    case state[key] do
-      nil -> {:reply, nil, state}
-      list -> {:reply, :queue.len(list), state}
-    end
+  def handle_call({:get_in_range, _start, _stop}, _from, state) do
+    IO.inspect(state)
+    IO.inspect(state)
   end
 
   @doc """
@@ -117,7 +95,7 @@ defmodule StreamCache do
   """
 
   def get_between_range(pid, key, start, stop) do
-    GenServer.call(pid, {:get_in_range, start, stop})
+    GenServer.call(pid, {:get_in_range, key, start, stop})
   end
 
   def key_in_cache?(pid, time_part_of_key) do
