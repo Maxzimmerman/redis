@@ -116,7 +116,7 @@ defmodule StreamCache do
   public API
   """
 
-  def get_between_range(pid, start, stop) do
+  def get_between_range(pid, key, start, stop) do
     GenServer.call(pid, {:get_in_range, start, stop})
   end
 
