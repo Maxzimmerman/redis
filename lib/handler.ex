@@ -28,7 +28,8 @@ defmodule Commands.Handler do
     "BLPOP" => {BLPop, :list},
     "TYPE" => {Type, :all},
     "XADD" => {XADD, :stream},
-    "XRANGE" => {XRange, :stream}
+    "XRANGE" => {XRange, :stream},
+    "XREAD" => {XRead, :stream}
   }
 
   def handle_connections_async(socket, {redis_cache_pid, stream_cache_pid}) do
