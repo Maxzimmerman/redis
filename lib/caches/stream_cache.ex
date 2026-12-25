@@ -113,8 +113,6 @@ defmodule StreamCache do
   end
 
   def get_most_recent(pid, key) do
-    IO.puts("j")
-
     case GenServer.call(pid, {:get_most_recent, key}) do
       nil -> :empty
       value -> value
