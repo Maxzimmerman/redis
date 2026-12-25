@@ -88,14 +88,16 @@ defmodule StreamCache do
   def handle_call({:get_in_range, key, start, stop}, _from, state) do
     IO.inspect(state)
 
-    case Map.get(state, key) do
-      nil ->
-        IO.puts("not in cache")
+    entries_in_range =
+      case Map.get(state, key) do
+        nil ->
+          IO.puts("not in cache")
+          []
 
-      stream ->
-        IO.inspect(stream)
-        get_range(stream, start, stop)
-    end
+        stream ->
+          IO.inspect(stream)
+          get_range(stream, start, stop)
+      end
 
     {:reply, state, state}
   end
@@ -105,14 +107,12 @@ defmodule StreamCache do
       Map.keys(stream)
       |> Enum.filter(fn id -> id >= start and id <= stop end)
 
-    IO.inspect(ids_in_range)
-
     entries_in_range =
       for id <- ids_in_range do
         Map.get(stream, id)
       end
 
-    IO.inspect(entries_in_range)
+    entries_in_range
   end
 
   @doc """
