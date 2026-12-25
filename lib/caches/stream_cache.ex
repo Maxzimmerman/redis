@@ -101,11 +101,18 @@ defmodule StreamCache do
   end
 
   defp get_range(stream, start, stop) do
-    keys_in_range =
+    ids_in_range =
       Map.keys(stream)
       |> Enum.filter(fn id -> id >= start and id <= stop end)
 
-    IO.inspect(keys_in_range)
+    IO.inspect(ids_in_range)
+
+    entries_in_range =
+      for id <- ids_in_range do
+        Map.get(stream, id)
+      end
+
+    IO.inspect(entries_in_range)
   end
 
   @doc """
