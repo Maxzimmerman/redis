@@ -91,11 +91,9 @@ defmodule StreamCache do
     entries_in_range =
       case Map.get(state, key) do
         nil ->
-          IO.puts("not in cache")
           []
 
         stream ->
-          IO.inspect(stream)
           get_range(stream, start, stop)
       end
 
@@ -120,7 +118,10 @@ defmodule StreamCache do
   """
 
   def get_between_range(pid, key, start, stop) do
-    GenServer.call(pid, {:get_in_range, key, start, stop})
+    case GenServer.call(pid, {:get_in_range, key, start, stop}) do
+      [] -> :not_in
+      entries -> entries
+    end
   end
 
   def key_in_cache?(pid, time_part_of_key) do
