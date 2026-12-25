@@ -94,9 +94,14 @@ defmodule StreamCache do
 
       stream ->
         IO.inspect(stream)
+        get_range(stream, start, stop)
     end
 
     {:reply, state, state}
+  end
+
+  defp get_range(stream, start, stop) do
+    IO.inspect(Map.to_list(stream))
   end
 
   @doc """
