@@ -18,27 +18,35 @@ defmodule Commands.BLPopRegistry do
     end)
   end
 
-  @doc "Pop the oldest waiter for a key. Returns {:ok, {client_socket, pid}} or :empty."
-  def pop_waiter(key) do
+  @doc """
+  Pairs the oldest waiter for a key with an element from `pop_fun`, in one step.
+  `pop_fun` returns `[element]` or `nil`; on `nil` the waiter stays registered.
+  """
+  def claim(key, pop_fun) do
     Agent.get_and_update(__MODULE__, fn state ->
-      case Map.get(state, key) do
-        nil ->
-          {:empty, state}
-
-        queue ->
-          case :queue.out(queue) do
-            {{:value, waiter}, new_queue} ->
-              new_state =
-                if :queue.is_empty(new_queue),
-                  do: Map.delete(state, key),
-                  else: Map.put(state, key, new_queue)
-
-              {{:ok, waiter}, new_state}
-
-            {:empty, _} ->
-              {:empty, Map.delete(state, key)}
-          end
+      with {:ok, queue} <- Map.fetch(state, key),
+           {{:value, waiter}, rest} <- :queue.out(queue),
+           [element] <- pop_fun.() do
+        {{:ok, waiter, element}, put_queue(state, key, rest)}
+      else
+        _ -> {:empty, state}
       end
     end)
+  end
+
+  @doc "Remove a waiter. Returns :not_found if it was already claimed."
+  def unregister(key, pid) do
+    Agent.get_and_update(__MODULE__, fn state ->
+      queue = Map.get(state, key, :queue.new())
+      rest = :queue.filter(fn {_socket, waiter_pid} -> waiter_pid != pid end, queue)
+
+      if :queue.len(rest) == :queue.len(queue),
+        do: {:not_found, state},
+        else: {:ok, put_queue(state, key, rest)}
+    end)
+  end
+
+  defp put_queue(state, key, queue) do
+    if :queue.is_empty(queue), do: Map.delete(state, key), else: Map.put(state, key, queue)
   end
 end
