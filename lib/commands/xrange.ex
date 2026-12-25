@@ -7,6 +7,13 @@ defmodule Commands.XRange do
   @impl true
   def execute(_client, [key, start_id, stop_id] = params, cache_id) do
     IO.inspect(params)
-    IO.inspect(StreamCache.get_between_range(cache_id, key, start_id, stop_id))
+
+    case StreamCache.get_between_range(cache_id, key, start_id, stop_id) do
+      :not_in ->
+        IO.puts("not in")
+
+      entries ->
+        IO.inspect(entries)
+    end
   end
 end
