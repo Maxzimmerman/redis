@@ -87,7 +87,16 @@ defmodule StreamCache do
   @impl true
   def handle_call({:get_in_range, key, start, stop}, _from, state) do
     IO.inspect(state)
-    IO.inspect(state)
+
+    case Map.get(state, key) do
+      nil ->
+        IO.puts("not in cache")
+
+      stream ->
+        IO.inspect(stream)
+    end
+
+    {:reply, state, state}
   end
 
   @doc """
