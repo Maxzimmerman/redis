@@ -4,25 +4,26 @@ defmodule Commands.Type do
   require Logger
 
   alias RedisCache
-  alias Caches.Types.Stream
+  alias StreamCache
 
-  def execute(client, [key], cache_pid) do
+  def execute(client, [key], {redis_cache_pid, stream_cache_pid}) do
     Logger.info(client: client, message: key)
 
-    case RedisCache.get(cache_pid, key) do
-      nil ->
-        :gen_tcp.send(client, "+none\r\n")
+    type =
+      case RedisCache.get(redis_cache_pid, key) do
+        nil -> stream_type(stream_cache_pid, key)
+        value when is_binary(value) -> "string"
+        # Lists are stored as :queue tuples
+        _queue -> "list"
+      end
 
-      element ->
-        send_response(element, client)
-    end
+    :gen_tcp.send(client, "+#{type}\r\n")
   end
 
-  defp send_response(element, client) when is_binary(element),
-    do: :gen_tcp.send(client, "+string\r\n")
-
-  defp send_response(element, client) when is_list(element),
-    do: :gen_tcp.send(client, "+list\r\n")
-
-  defp send_response(%Stream{}, client), do: :gen_tcp.send(client, "+stream\r\n")
+  defp stream_type(stream_cache_pid, key) do
+    case StreamCache.get_most_recent(stream_cache_pid, key) do
+      :empty -> "none"
+      _entry -> "stream"
+    end
+  end
 end

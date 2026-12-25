@@ -26,7 +26,7 @@ defmodule Commands.Handler do
     "LLEN" => {LLen, :list},
     "LPOP" => {LPop, :list},
     "BLPOP" => {BLPop, :list},
-    "TYPE" => {Type, :list},
+    "TYPE" => {Type, :all},
     "XADD" => {XADD, :stream},
     "XRANGE" => {XRange, :stream}
   }
@@ -67,6 +67,7 @@ defmodule Commands.Handler do
       :none -> module.execute(client, message)
       :list -> module.execute(client, message, redis_cache_pid)
       :stream -> module.execute(client, message, stream_cache_pid)
+      :all -> module.execute(client, message, {redis_cache_pid, stream_cache_pid})
     end
   end
 
