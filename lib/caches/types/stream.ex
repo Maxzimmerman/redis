@@ -16,4 +16,19 @@ defmodule Caches.Types.Stream do
     [first, second] = String.split(id, "-")
     {String.to_integer(first), String.to_integer(second)}
   end
+
+  # XRANGE bounds may omit the sequence part, or be "-" / "+" for min / max.
+  def range_start("-"), do: {0, 0}
+  def range_start(id), do: parse_bound(id, 0)
+
+  # Atoms sort after integers, so :infinity is above every real id part.
+  def range_stop("+"), do: {:infinity, :infinity}
+  def range_stop(id), do: parse_bound(id, :infinity)
+
+  defp parse_bound(id, default_sequence) do
+    case String.split(id, "-") do
+      [time] -> {String.to_integer(time), default_sequence}
+      [_time, _sequence] -> convert_id_to_number(id)
+    end
+  end
 end

@@ -12,7 +12,7 @@ defmodule Commands.XADD do
   def execute(client, [key, "*" | fields], cache_pid) do
     prev_id = get_prev(cache_pid, key)
 
-    current_id = construct_fully_auto_id(cache_pid, prev_id)
+    current_id = construct_fully_auto_id(prev_id)
 
     transform_and_add_to_cache(fields, current_id, key, cache_pid)
     :gen_tcp.send(client, "$#{byte_size(current_id)}\r\n#{current_id}\r\n")
@@ -22,7 +22,7 @@ defmodule Commands.XADD do
   def execute(client, [key, id | fields], cache_pid) do
     prev_id = get_prev(cache_pid, key)
 
-    case validate_id(cache_pid, id, prev_id) do
+    case validate_id(id, prev_id) do
       {:ok, validated_id} ->
         transform_and_add_to_cache(fields, validated_id, key, cache_pid)
         :gen_tcp.send(client, "$#{byte_size(validated_id)}\r\n#{validated_id}\r\n")
@@ -32,14 +32,15 @@ defmodule Commands.XADD do
     end
   end
 
-  defp construct_fully_auto_id(cache_pid, prev_id) do
-    current_id = System.os_time(:millisecond)
-    str_current_time_part = Integer.to_string(current_id)
+  defp construct_fully_auto_id(prev_id) do
+    {prev_time, _} = convert_to_id(prev_id)
+    next_id(max(System.os_time(:millisecond), prev_time), prev_id)
+  end
 
-    if StreamCache.key_in_cache?(cache_pid, str_current_time_part) do
-      str_current_time_part <> "-" <> Integer.to_string(prev_id + 1)
-    else
-      str_current_time_part <> "-" <> "0"
+  defp next_id(time, prev_id) do
+    case convert_to_id(prev_id) do
+      {^time, sequence} -> "#{time}-#{sequence + 1}"
+      _ -> "#{time}-0"
     end
   end
 
@@ -64,13 +65,13 @@ defmodule Commands.XADD do
     end
   end
 
-  defp validate_id(_cache_pid, @default_id, _prev_id) do
+  defp validate_id(@default_id, _prev_id) do
     {:error, @is_default_error}
   end
 
-  defp validate_id(cache_pid, current_id, prev_id) do
+  defp validate_id(current_id, prev_id) do
     if String.ends_with?(current_id, "*") do
-      handle_auto_computed_id(cache_pid, current_id, prev_id)
+      handle_auto_computed_id(current_id, prev_id)
     else
       id_higher_than_prev(current_id, prev_id)
     end
@@ -92,21 +93,9 @@ defmodule Commands.XADD do
     end
   end
 
-  defp handle_auto_computed_id(cache_pid, id, prev_id) do
-    {current_time_part, "*"} = convert_to_id(id)
-    {_prev_time_part, prev_sequence_part} = convert_to_id(prev_id)
-
-    str_current_time_part = Integer.to_string(current_time_part)
-
-    if StreamCache.key_in_cache?(cache_pid, str_current_time_part) do
-      {:ok, str_current_time_part <> "-#{Integer.to_string(prev_sequence_part + 1)}"}
-    else
-      if current_time_part == 0 do
-        {:ok, str_current_time_part <> "-1"}
-      else
-        {:ok, str_current_time_part <> "-0"}
-      end
-    end
+  defp handle_auto_computed_id(id, prev_id) do
+    {time, "*"} = convert_to_id(id)
+    id_higher_than_prev(next_id(time, prev_id), prev_id)
   end
 
   defp convert_to_id(full_id) do

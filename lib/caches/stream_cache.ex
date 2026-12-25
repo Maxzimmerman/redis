@@ -35,25 +35,10 @@ defmodule StreamCache do
           nil
 
         stream ->
-          stream
-          |> Map.to_list()
-          |> List.last()
+          Enum.max_by(stream, fn {id, _entry} -> id end)
       end
 
     {:reply, most_recent, state}
-  end
-
-  @impl true
-  def handle_call({:in_cache, time_part_of_key}, _from, state) do
-    if state == %{} do
-      {:reply, false, state}
-    else
-      ids =
-        Map.values(state)
-        |> Enum.map(fn stream -> Stream.get_stream_id(stream) |> Stream.get_time_part_of_id() end)
-
-      {:reply, time_part_of_key in ids, state}
-    end
   end
 
   @impl true
@@ -63,11 +48,11 @@ defmodule StreamCache do
     new_state =
       case Map.get(state, key) do
         nil ->
-          id = Stream.get_stream_id(value)
+          id = value |> Stream.get_stream_id() |> Stream.convert_id_to_number()
           Map.put(state, key, %{id => value})
 
         stream ->
-          id = Stream.get_stream_id(value)
+          id = value |> Stream.get_stream_id() |> Stream.convert_id_to_number()
           Map.put(state, key, Map.put(stream, id, value))
       end
 
@@ -99,10 +84,6 @@ defmodule StreamCache do
     end
   end
 
-  def key_in_cache?(pid, time_part_of_key) do
-    GenServer.call(pid, {:in_cache, time_part_of_key})
-  end
-
   def set(pid, key_value_pair) do
     GenServer.call(pid, {:add, key_value_pair})
   end
@@ -115,15 +96,12 @@ defmodule StreamCache do
   end
 
   defp get_range(stream, start, stop) do
-    ids_in_range =
-      Map.keys(stream)
-      |> Enum.filter(fn id -> id >= start and id <= stop end)
+    start = Stream.range_start(start)
+    stop = Stream.range_stop(stop)
 
-    entries_in_range =
-      for id <- ids_in_range do
-        Map.get(stream, id)
-      end
-
-    entries_in_range
+    stream
+    |> Enum.filter(fn {id, _entry} -> id >= start and id <= stop end)
+    |> Enum.sort_by(fn {id, _entry} -> id end)
+    |> Enum.map(fn {_id, entry} -> entry end)
   end
 end
