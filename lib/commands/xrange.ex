@@ -23,7 +23,7 @@ defmodule Commands.XRange do
   defp build_array_resp(entries) do
     {entries, l} = build(entries, "", 0)
 
-    "*#{l}}\r\n" <> entries
+    "*#{l}\r\n" <> entries
   end
 
   defp build([], acc, l), do: {acc, l}
