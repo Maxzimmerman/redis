@@ -30,7 +30,7 @@ defmodule Commands.XRange do
 
   defp build([%Stream{id: id, fields: fields} | rest], acc, l) do
     element =
-      "*2\r\n#{id}\r\n*#{Enum.count(fields)}\r\n"
+      "*2\r\n$#{id}\r\n*#{Enum.count(fields)}\r\n"
 
     build(rest, acc <> element, l + 1)
   end
