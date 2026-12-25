@@ -99,7 +99,7 @@ defmodule StreamCache do
           get_range(stream, start, stop)
       end
 
-    {:reply, state, state}
+    {:reply, entries_in_range, state}
   end
 
   defp get_range(stream, start, stop) do
