@@ -68,18 +68,13 @@ defmodule StreamCache do
     new_state =
       case Map.get(state, key) do
         nil ->
-          IO.puts("new stream")
           id = Stream.get_stream_id(value)
           Map.put(state, key, %{id => value})
 
         stream ->
-          IO.puts("not new stream")
-          IO.inspect(value)
           id = Stream.get_stream_id(value)
           Map.put(state, key, Map.put(stream, id, value))
       end
-
-    IO.inspect(new_state)
 
     {:reply, :ok, new_state}
   end
