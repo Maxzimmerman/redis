@@ -18,4 +18,17 @@ defmodule Commands.XRange do
         :gen_tcp.send(client, "*0\r\n")
     end
   end
+
+  defp build_array_resp(entries) do
+    build(entries, "")
+  end
+
+  defp build([], acc), do: acc
+
+  defp build([%Stream{id: id, fields: fields} | rest], acc) do
+    element =
+      "*2\r\n#{id}\r\n*#{Enum.count(fields)}\r\n#{Enum.map(fields, fn field -> "#{field}" end)}"
+
+    build(rest, acc <> element)
+  end
 end
