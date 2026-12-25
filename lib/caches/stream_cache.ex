@@ -40,8 +40,6 @@ defmodule StreamCache do
           |> List.last()
       end
 
-    IO.inspect(most_recent)
-
     {:reply, most_recent, state}
   end
 
