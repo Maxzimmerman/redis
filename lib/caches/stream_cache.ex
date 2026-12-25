@@ -101,7 +101,7 @@ defmodule StreamCache do
   end
 
   defp get_range(stream, start, stop) do
-    IO.inspect(Map.to_list(stream))
+    IO.inspect(Map.keys(stream))
   end
 
   @doc """
