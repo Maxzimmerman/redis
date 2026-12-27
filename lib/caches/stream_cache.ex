@@ -131,6 +131,8 @@ defmodule StreamCache do
   end
 
   defp get_in_stream(stream, id) do
+    IO.inspect(stream)
+
     stream
     |> Enum.filter(fn {current_id, _entry} -> current_id == id end)
   end
