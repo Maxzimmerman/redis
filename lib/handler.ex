@@ -14,6 +14,7 @@ defmodule Commands.Handler do
   alias Commands.Type
   alias Commands.XADD
   alias Commands.XRange
+  alias Commands.XRead
 
   @commands %{
     "PING" => {Ping, :none},
