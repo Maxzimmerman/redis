@@ -75,18 +75,16 @@ defmodule StreamCache do
 
   @impl true
   def handle_call({:get_by_id_and_stream, key, id}, _from, state) do
-    IO.inspect(state)
-
-    entry =
+    entries =
       case Map.get(state, key) do
         nil ->
-          nil
+          []
 
         stream ->
           get_in_stream(stream, id)
       end
 
-    {:reply, entry, state}
+    {:reply, entries, state}
   end
 
   @doc """
@@ -129,7 +127,6 @@ defmodule StreamCache do
   end
 
   defp get_in_stream(stream, id) do
-    IO.inspect(stream)
     id = Stream.parse_bound(id, :infinity)
 
     stream
