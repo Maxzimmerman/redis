@@ -116,10 +116,6 @@ defmodule StreamCache do
     end
   end
 
-  @doc """
-  private helpers
-  """
-
   defp get_range(stream, start, stop) do
     start = Stream.range_start(start)
     stop = Stream.range_stop(stop)
