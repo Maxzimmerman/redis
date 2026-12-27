@@ -132,9 +132,7 @@ defmodule StreamCache do
     IO.inspect(stream)
     id = Stream.parse_bound(id, :infinity)
 
-    IO.inspect(id)
-
     stream
-    |> Enum.filter(fn {current_id, _entry} -> current_id == id end)
+    |> Enum.filter(fn {current_id, _entry} -> current_id >= id end)
   end
 end
