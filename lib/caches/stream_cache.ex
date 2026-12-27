@@ -109,6 +109,13 @@ defmodule StreamCache do
     end
   end
 
+  def get_in_stream(pid, key, id) do
+    case GenServer.call(pid, {:get_by_id_and_stream, key, id}) do
+      nil -> :not_found
+      entry -> entry
+    end
+  end
+
   @doc """
   private helpers
   """

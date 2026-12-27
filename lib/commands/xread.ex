@@ -5,7 +5,8 @@ defmodule Commands.XRead do
   alias StreamCache
 
   @impl true
-  def execute(client, [key, start_id, stop_id] = params, cache_id) do
+  def execute(client, ["streams", stream_key, entry_id] = params, cache_pid) do
+    IO.inspect(StreamCache.get_in_stream(cache_pid, stream_key, entry_id))
     IO.inspect(params)
   end
 end
