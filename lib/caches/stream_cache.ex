@@ -109,6 +109,10 @@ defmodule StreamCache do
     end
   end
 
+  @doc """
+  private helpers
+  """
+
   defp get_range(stream, start, stop) do
     start = Stream.range_start(start)
     stop = Stream.range_stop(stop)
@@ -117,5 +121,10 @@ defmodule StreamCache do
     |> Enum.filter(fn {id, _entry} -> id >= start and id <= stop end)
     |> Enum.sort_by(fn {id, _entry} -> id end)
     |> Enum.map(fn {_id, entry} -> entry end)
+  end
+
+  defp get_in_stream(stream, id) do
+    stream
+    |> Enum.filter(fn {current_id, _entry} -> current_id == id end)
   end
 end
