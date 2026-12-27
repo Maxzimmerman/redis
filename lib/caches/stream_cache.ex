@@ -134,5 +134,7 @@ defmodule StreamCache do
 
     stream
     |> Enum.filter(fn {current_id, _entry} -> current_id >= id end)
+    |> Enum.sort_by(fn {current_id, _entry} -> current_id end)
+    |> Enum.map(fn {_id, entry} -> entry end)
   end
 end
