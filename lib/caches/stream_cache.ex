@@ -75,6 +75,8 @@ defmodule StreamCache do
 
   @impl true
   def handle_call({:get_by_id_and_stream, key, id}, _from, state) do
+    IO.inspect(state)
+
     entry =
       case Map.get(state, key) do
         nil ->
