@@ -25,7 +25,7 @@ defmodule Caches.Types.Stream do
   def range_stop("+"), do: {:infinity, :infinity}
   def range_stop(id), do: parse_bound(id, :infinity)
 
-  defp parse_bound(id, default_sequence) do
+  def parse_bound(id, default_sequence) do
     case String.split(id, "-") do
       [time] -> {String.to_integer(time), default_sequence}
       [_time, _sequence] -> convert_id_to_number(id)
